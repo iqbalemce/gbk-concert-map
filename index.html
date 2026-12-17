@@ -24,7 +24,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', Helvetica, Arial, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -444,41 +444,72 @@
     }
     .map-pill b { color: var(--navy); }
 
-    /* Language Toggle (IND / ENG) placed directly below top-left Zoom In/Out */
-    .map-lang-fab {
+    /* Single Compact Language Button + Popover Menu directly below Zoom In/Out */
+    .lang-control-wrap {
       position: absolute;
       top: 84px;
       left: 10px;
-      z-index: 900;
+      z-index: 950;
+    }
+    .lang-btn {
       width: 34px;
+      height: 34px;
       background: #ffffff;
       border: 2px solid rgba(0, 0, 0, 0.2);
       background-clip: padding-box;
       border-radius: 5px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      cursor: pointer;
-      padding: 0;
-    }
-    .lang-opt {
-      font-size: 9.5px;
+      color: var(--navy);
+      font-size: 10px;
       font-weight: 800;
-      line-height: 1;
-      padding: 6px 0;
-      text-align: center;
-      color: var(--ink-muted);
-      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
       letter-spacing: 0.2px;
-      transition: background 0.15s, color 0.15s;
     }
-    .lang-opt + .lang-opt {
-      border-top: 1px solid var(--border);
+    .lang-btn:hover { background: var(--surface-hover); }
+
+    .lang-menu {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 40px;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+      overflow: hidden;
+      min-width: 136px;
     }
-    .lang-opt.active {
-      background: var(--navy);
-      color: #ffffff;
+    .lang-menu.open { display: block; }
+    .lang-choice {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      padding: 8px 11px;
+      background: #ffffff;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
     }
+    .lang-choice:last-child { border-bottom: none; }
+    .lang-choice:hover { background: var(--surface-hover); }
+    .lang-choice.active {
+      background: #eff6ff;
+      color: var(--navy);
+      font-weight: 700;
+    }
+    .lang-choice .code {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .lang-choice.active .code { color: var(--navy); }
 
     /* GPS Button neatly right below Basemap Layer Switcher (top-right) */
     .map-gps-fab {
@@ -499,6 +530,35 @@
       color: var(--navy);
     }
     .map-gps-fab:hover { background: var(--surface-hover); }
+
+    /* On-Map Route Distance & Time Callout Badge */
+    .route-callout {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      width: max-content;
+      background: rgba(255, 255, 255, 0.96);
+      color: #0f172a;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1.5px solid #2563eb;
+      box-shadow: 0 2px 7px rgba(15, 23, 42, 0.24);
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+      line-height: 1.2;
+    }
+    .route-callout .rc-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .route-callout .rc-time {
+      color: #475569;
+      font-weight: 600;
+    }
 
     .gate-dimmed {
       opacity: 0.34;
@@ -658,11 +718,21 @@
       <div class="map-pill" id="map-pill">Memuat peta...</div>
       <div id="map"></div>
 
-      <!-- Language Toggle (IND / ENG) directly below Zoom In / Out (top-left) -->
-      <button class="map-lang-fab" onclick="toggleLang()" title="Switch Language (IND / ENG)">
-        <span class="lang-opt active" id="lang-ind">IND</span>
-        <span class="lang-opt" id="lang-eng">ENG</span>
-      </button>
+      <!-- Single Compact Language Button + Popover Menu (IND / ENG / 中文) -->
+      <div class="lang-control-wrap" onclick="event.stopPropagation()">
+        <button class="lang-btn" id="lang-btn" onclick="toggleLangMenu()" title="Language / Bahasa / 语言">IND</button>
+        <div class="lang-menu" id="lang-menu">
+          <button class="lang-choice active" id="opt-id" onclick="setLang('id')">
+            <span>Indonesia</span><span class="code">IND</span>
+          </button>
+          <button class="lang-choice" id="opt-en" onclick="setLang('en')">
+            <span>English</span><span class="code">ENG</span>
+          </button>
+          <button class="lang-choice" id="opt-zh" onclick="setLang('zh')">
+            <span>中文 (Mandarin)</span><span class="code">中文</span>
+          </button>
+        </div>
+      </div>
 
       <!-- GPS Button neatly below Basemap Layer Switcher (top-right) -->
       <button class="map-gps-fab" onclick="locateUser()" title="GPS">
@@ -682,10 +752,11 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     let APP = null;
-    let LANG = "id"; // "id" | "en"
+    let LANG = "id"; // "id" | "en" | "zh"
 
     const I18N = {
       id: {
+        btnCode: "IND",
         title: "Peta Akses Keluar GBK",
         sub: "Konser BTS &bull; 26–28 Des 2026",
         viewMap: "Lihat Peta",
@@ -703,6 +774,7 @@
         normal: "Normal:",
         crowd: "Padat:",
         min: "mnt",
+        meter: "m",
         showOnMap: "Lihat di Peta",
         emptyState: "Centang minimal 1 transportasi atau fasilitas di atas untuk melihat rute di peta.",
         pillEmpty: "Pilih transportasi / fasilitas di menu",
@@ -730,6 +802,7 @@
         isoLabel: (m, d) => `${m} Menit Jalan Kaki (≤ ${d} m)`
       },
       en: {
+        btnCode: "ENG",
         title: "GBK Concert Exit Map",
         sub: "BTS Concert &bull; Dec 26–28, 2026",
         viewMap: "View Map",
@@ -747,6 +820,7 @@
         normal: "Normal:",
         crowd: "Crowd:",
         min: "min",
+        meter: "m",
         showOnMap: "Show on Map",
         emptyState: "Check at least 1 transport mode or facility above to display routes on the map.",
         pillEmpty: "Select transport / facility in menu",
@@ -772,18 +846,64 @@
         gpsNear: (g, d) => `Location found: nearest to <b>${g}</b> (&plusmn;${d}).`,
         gpsFar: (g, d) => `You are <b>${d}</b> from GBK. Showing nearest gate from your direction: <b>${g}</b>.`,
         isoLabel: (m, d) => `${m} Min Walk (≤ ${d} m)`
+      },
+      zh: {
+        btnCode: "中文",
+        title: "GBK 演唱会散场导览图",
+        sub: "BTS 演唱会 &bull; 2026年12月26–28日",
+        viewMap: "查看地图",
+        openMenu: "打开菜单 &and;",
+        infoHtml: "<b>独立非官方指南</b> — 由 Iqbal Maulana Cipta (MerCator Company) 制作。步行路网数据来源：OpenStreetMap。步行估算：正常 4.5 km/h；散场拥挤 2.8 km/h。",
+        tabRoutes: "查找路线",
+        tabLayers: "地图选项",
+        step1: "1. 选择交通或周边设施",
+        multiHint: "可多选",
+        step2: "2. 从哪个出口离开？",
+        autoGate: "智能推荐最佳出口（仍在场馆内）",
+        bestGateShort: "最佳出口",
+        suggestedExit: "建议出口：",
+        fromGate: "出发：",
+        normal: "正常：",
+        crowd: "拥挤：",
+        min: "分钟",
+        meter: "米",
+        showOnMap: "在地图查看",
+        emptyState: "请至少勾选上方 1 项交通方式或周边设施以查看路线。",
+        pillEmpty: "请在菜单中选择交通或设施",
+        mbbEmptyTitle: "尚未选择交通方式",
+        mbbEmptySub: "点击选择地铁、公交、城铁等",
+        activeRoutes: "条路线：",
+        tapDetails: "点击查看详情",
+        ojolNote: "*预估外围网约车上车点（待 GBK 官方确认）。",
+        extraTitle: "附加地图图层",
+        lyrGates: "GBK 出口门 (12个)",
+        lyrGatesSub: "未选中的出口会自动变淡，保持地图整洁。",
+        lyrRoutes: "彩色步行路线",
+        lyrRoutesSub: "路线颜色自动对应所选交通方式的颜色。",
+        lyrIso: "步行时间圈 (等时圈)",
+        lyrIsoSub: "GBK 周边 5、10、15 分钟步行可达范围。",
+        lyrTip: "<b>提示：</b>地图上的设施图标会自动与<b>查找路线</b>中的勾选项同步显示，避免画面杂乱。",
+        pickGateBtn: "设为出发出口",
+        youAreHere: "您的当前位置",
+        gpsNoSupport: "当前浏览器不支持 GPS 定位。",
+        gpsLocating: "正在获取您的 GPS 位置...",
+        gpsDenied: "定位权限被拒绝。请在浏览器设置中允许定位，或手动选择出口。",
+        gpsFail: "暂时无法获取 GPS 信号，请重试或手动选择出口。",
+        gpsNear: (g, d) => `已定位：距离您最近的出口是 <b>${g}</b>（约 ${d}）。`,
+        gpsFar: (g, d) => `您当前距离 GBK 约 <b>${d}</b>，已为您显示方向最近的出口：<b>${g}</b>。`,
+        isoLabel: (m, d) => `步行 ${m} 分钟 (≤ ${d} 米)`
       }
     };
 
     const MODES = [
-      { key: "MRT",          id: "MRT",    en: "MRT",      shortId: "MRT",  shortEn: "MRT",  color: "#2563eb" },
-      { key: "TransJakarta", id: "TJ",     en: "TJ Bus",   shortId: "TJ",   shortEn: "TJ",   color: "#dc2626" },
-      { key: "KRL",          id: "KRL",    en: "KRL",      shortId: "KRL",  shortEn: "KRL",  color: "#ea580c" },
-      { key: "LRT",          id: "LRT",    en: "LRT",      shortId: "LRT",  shortEn: "LRT",  color: "#7c3aed" },
-      { key: "Pick-Up Ojol", id: "Ojol",   en: "Ride",     shortId: "OJOL", shortEn: "RIDE", color: "#16a34a" },
-      { key: "Mall",         id: "Mall",   en: "Mall",     shortId: "MALL", shortEn: "MALL", color: "#ca8a04" },
-      { key: "Masjid",       id: "Masjid", en: "Mosque",   shortId: "MSJ",  shortEn: "MSQ",  color: "#0d9488" },
-      { key: "Rumah Sakit",  id: "RS",     en: "Hospital", shortId: "RS",   shortEn: "HOSP", color: "#be123c" }
+      { key: "MRT",          id: "MRT",    en: "MRT",      zh: "地铁",  shortId: "MRT",  shortEn: "MRT",  shortZh: "地铁", color: "#2563eb" },
+      { key: "TransJakarta", id: "TJ",     en: "TJ Bus",   zh: "公交",  shortId: "TJ",   shortEn: "TJ",   shortZh: "公交", color: "#dc2626" },
+      { key: "KRL",          id: "KRL",    en: "KRL",      zh: "城铁",  shortId: "KRL",  shortEn: "KRL",  shortZh: "城铁", color: "#ea580c" },
+      { key: "LRT",          id: "LRT",    en: "LRT",      zh: "轻轨",  shortId: "LRT",  shortEn: "LRT",  shortZh: "轻轨", color: "#7c3aed" },
+      { key: "Pick-Up Ojol", id: "Ojol",   en: "Ride",     zh: "网约车", shortId: "OJOL", shortEn: "RIDE", shortZh: "打车", color: "#16a34a" },
+      { key: "Mall",         id: "Mall",   en: "Mall",     zh: "商场",  shortId: "MALL", shortEn: "MALL", shortZh: "商场", color: "#ca8a04" },
+      { key: "Masjid",       id: "Masjid", en: "Mosque",   zh: "清真寺", shortId: "MSJ",  shortEn: "MSQ",  shortZh: "清真寺", color: "#0d9488" },
+      { key: "Rumah Sakit",  id: "RS",     en: "Hospital", zh: "医院",  shortId: "RS",   shortEn: "HOSP", shortZh: "医院", color: "#be123c" }
     ];
     const MODE_MAP = Object.fromEntries(MODES.map(m => [m.key, m]));
 
@@ -823,28 +943,60 @@
     };
 
     const gateMarkers = {};
+    const facMarkers = {};
     const facById = {};
     const gateById = {};
     const routeLinesByMode = {};
 
     function t(key) { return I18N[LANG][key]; }
+    function modeLabel(m) { return LANG === "zh" ? m.zh : (LANG === "en" ? m.en : m.id); }
+    function modeShort(m) { return LANG === "zh" ? m.shortZh : (LANG === "en" ? m.shortEn : m.shortId); }
+
     function formatGateName(name) {
       if (LANG === "en") return name.replace(/^Pintu /, "Gate ");
+      if (LANG === "zh") return name.replace(/^Pintu (\d+) GBK/, "GBK $1号门");
       return name;
     }
     function formatGateShort(name) {
       return formatGateName(name.split(" (")[0]);
     }
 
-    function toggleLang() {
-      LANG = LANG === "id" ? "en" : "id";
-      document.documentElement.lang = LANG;
-      document.getElementById("lang-ind").classList.toggle("active", LANG === "id");
-      document.getElementById("lang-eng").classList.toggle("active", LANG === "en");
+    // Rule 4: Single tap on map closes mobile menu & language popover
+    map.on("click", () => {
+      document.getElementById("lang-menu").classList.remove("open");
+      if (window.innerWidth <= 768) {
+        const sb = document.getElementById("sidebar");
+        if (!sb.classList.contains("collapsed")) {
+          toggleSheet(false);
+        }
+      }
+    });
+
+    document.addEventListener("click", () => {
+      document.getElementById("lang-menu").classList.remove("open");
+    });
+
+    function toggleLangMenu() {
+      document.getElementById("lang-menu").classList.toggle("open");
+    }
+
+    function setLang(code) {
+      LANG = code;
+      document.documentElement.lang = code;
+      document.getElementById("lang-btn").textContent = t("btnCode");
+      ["id", "en", "zh"].forEach(c => {
+        document.getElementById("opt-" + c).classList.toggle("active", c === code);
+      });
+      document.getElementById("lang-menu").classList.remove("open");
+
       applyStaticTranslations();
       if (APP) {
         rebuildGateDropdown();
         renderModeChecklist();
+        // Refresh facility pin labels for language
+        APP.facilities.forEach(f => {
+          if (facMarkers[f.id]) facMarkers[f.id].setIcon(makeFacIcon(f));
+        });
         updateAll(false);
       }
     }
@@ -900,8 +1052,34 @@
       return subcat;
     }
 
+    // Find true polyline midpoint by cumulative length for crisp route callout placement
+    function getPolylineMidpoint(latlngs) {
+      if (!latlngs || latlngs.length === 0) return null;
+      if (latlngs.length === 1) return latlngs[0];
+      let total = 0;
+      const segs = [];
+      for (let i = 0; i < latlngs.length - 1; i++) {
+        const d = haversineMeters(latlngs[i][0], latlngs[i][1], latlngs[i+1][0], latlngs[i+1][1]);
+        segs.push(d);
+        total += d;
+      }
+      const half = total / 2;
+      let acc = 0;
+      for (let i = 0; i < segs.length; i++) {
+        if (acc + segs[i] >= half && segs[i] > 0) {
+          const frac = (half - acc) / segs[i];
+          return [
+            latlngs[i][0] + frac * (latlngs[i+1][0] - latlngs[i][0]),
+            latlngs[i][1] + frac * (latlngs[i+1][1] - latlngs[i][1])
+          ];
+        }
+        acc += segs[i];
+      }
+      return latlngs[Math.floor(latlngs.length / 2)];
+    }
+
     function makeGateIcon(gid, isActive, hasAnyActive) {
-      const prefix = LANG === "en" ? "G" : "P";
+      const prefix = LANG === "id" ? "P" : "G";
       const num = gid.replace("G0", prefix).replace("G", prefix);
       const bg = isActive ? "#1b365d" : "#475569";
       const size = isActive ? 29 : 22;
@@ -916,11 +1094,25 @@
 
     function makeFacIcon(f) {
       const mk = normalizeModeKey(f.subcategory);
-      const mInfo = MODE_MAP[mk] || { shortId: "POI", shortEn: "POI", color: "#475569" };
-      const lbl = LANG === "en" ? mInfo.shortEn : mInfo.shortId;
+      const mInfo = MODE_MAP[mk] || { shortId: "POI", shortEn: "POI", shortZh: "点", color: "#475569" };
+      const lbl = modeShort(mInfo);
       return L.divIcon({
         className: "custom-fac",
         html: `<div style="display:inline-block;width:max-content;background:${mInfo.color};color:#fff;font-weight:700;font-size:9.5px;padding:2px 6px;border-radius:5px;border:1.5px solid #fff;box-shadow:0 1px 5px rgba(15,23,42,0.35);white-space:nowrap;transform:translate(-50%,-50%);">${lbl}</div>`,
+        iconSize: [0, 0]
+      });
+    }
+
+    function makeRouteCalloutIcon(distM, timeNorm, timeCrowd, color) {
+      const mUnit = t("meter");
+      const minUnit = t("min");
+      return L.divIcon({
+        className: "custom-callout",
+        html: `<div class="route-callout" style="border-color:${color};">
+                 <span class="rc-dot" style="background:${color};"></span>
+                 <span>${Math.round(distM)}${mUnit}</span>
+                 <span class="rc-time">&bull; ${timeNorm}–${timeCrowd}${minUnit}</span>
+               </div>`,
         iconSize: [0, 0]
       });
     }
@@ -946,12 +1138,11 @@
       document.getElementById("mode-grid").innerHTML = MODES.map(m => {
         const isChk = selectedModes.has(m.key);
         const borderStyle = isChk ? `border-color:${m.color};` : "";
-        const lbl = LANG === "en" ? m.en : m.id;
         return `
           <label class="mode-chk ${isChk ? 'checked' : ''}" style="${borderStyle}">
             <input type="checkbox" ${isChk ? 'checked' : ''} onchange="toggleMode('${m.key}', this.checked)" />
             <span class="m-dot" style="background:${m.color};"></span>
-            <span>${lbl}</span>
+            <span>${modeLabel(m)}</span>
           </label>
         `;
       }).join("");
@@ -990,7 +1181,7 @@
     function zoomToModeRoute(modeKey, closeSheetOnMobile = false) {
       const line = routeLinesByMode[modeKey];
       if (line) {
-        map.fitBounds(line.getBounds(), { padding: [60, 60], maxZoom: 17 });
+        map.fitBounds(line.getBounds(), { padding: [64, 64], maxZoom: 17 });
       }
       if (closeSheetOnMobile && window.innerWidth <= 768) {
         toggleSheet(false);
@@ -1036,15 +1227,31 @@
         const mInfo = MODE_MAP[res.modeKey];
         const col = mInfo.color;
         const gShort = formatGateShort(res.gate.name);
-        const mLabel = LANG === "en" ? mInfo.en : mInfo.id;
+        const f = facById[res.route.fac_id];
 
+        // White casing + Colored polyline
         L.polyline(res.route.latlngs, { color: "#ffffff", weight: 7, opacity: 0.9 }).addTo(extraLayers.routes);
         const line = L.polyline(res.route.latlngs, {
           color: col, weight: 4.5, opacity: 0.98
-        }).bindTooltip(
-          `<b>${mLabel}:</b> ${gShort} &rarr; ${res.route.name} (${Math.round(res.route.dist_m)} m)`,
-          { sticky: true }
-        ).addTo(extraLayers.routes);
+        }).addTo(extraLayers.routes);
+
+        // Rule 3: Always-visible Distance & Time Callout Badge right on the route midpoint!
+        const mid = getPolylineMidpoint(res.route.latlngs);
+        if (mid) {
+          const callout = L.marker(mid, {
+            icon: makeRouteCalloutIcon(res.route.dist_m, res.route.time_norm_min, res.route.time_crowd_min, col),
+            zIndexOffset: 700
+          });
+          callout.bindPopup(`
+            <div class="pop-title">${res.route.name}</div>
+            <div class="pop-meta">
+              <b>${gShort}</b> &rarr; ${Math.round(res.route.dist_m)} ${t("meter")}<br/>
+              ${t("normal")} <b>${res.route.time_norm_min} ${t("min")}</b> &bull; ${t("crowd")} <b>${res.route.time_crowd_min} ${t("min")}</b>
+            </div>
+            <a class="pop-btn" href="${gmapsWalkUrl(res.gate, f)}" target="_blank">Google Maps &nearr;</a>
+          `);
+          callout.addTo(extraLayers.routes);
+        }
 
         routeLinesByMode[res.modeKey] = line;
         allBounds.push(line.getBounds());
@@ -1053,7 +1260,7 @@
       if (fitMap && allBounds.length > 0) {
         let combined = allBounds[0];
         for (let i = 1; i < allBounds.length; i++) combined = combined.extend(allBounds[i]);
-        map.fitBounds(combined, { padding: [58, 58], maxZoom: 17 });
+        map.fitBounds(combined, { padding: [64, 64], maxZoom: 17 });
       }
 
       const resDiv = document.getElementById("result-area");
@@ -1067,12 +1274,13 @@
 
       const isAuto = selectedGateOption === "AUTO";
       const minUnit = t("min");
+      const mUnit = t("meter");
       resDiv.innerHTML = results.map(res => {
         const mInfo = MODE_MAP[res.modeKey];
         const gShort = formatGateShort(res.gate.name);
         const f = facById[res.route.fac_id];
         const gateLbl = isAuto ? `${t("suggestedExit")} ${gShort}` : `${t("fromGate")} ${gShort}`;
-        const badgeLbl = LANG === "en" ? mInfo.en : res.route.subcategory;
+        const badgeLbl = LANG === "id" ? res.route.subcategory : modeLabel(mInfo);
         const ojolNote = f.category === "Zona Ojol"
           ? `<div class="rc-note">${t("ojolNote")}</div>`
           : "";
@@ -1085,7 +1293,7 @@
             </div>
             <div class="rc-name">${res.route.name}</div>
             <div class="rc-meta">
-              <span><b>${Math.round(res.route.dist_m)} m</b></span>
+              <span><b>${Math.round(res.route.dist_m)} ${mUnit}</b></span>
               <span>${t("normal")} <b>${res.route.time_norm_min} ${minUnit}</b></span>
               <span class="rc-crowd">${t("crowd")} <b>${res.route.time_crowd_min} ${minUnit}</b></span>
             </div>
@@ -1101,11 +1309,11 @@
       if (results.length === 1) {
         const r0 = results[0];
         const g0 = formatGateShort(r0.gate.name);
-        document.getElementById("map-pill").innerHTML = `<b>${g0}</b> &rarr; ${r0.route.name} (<b>${Math.round(r0.route.dist_m)} m</b>)`;
+        document.getElementById("map-pill").innerHTML = `<b>${g0}</b> &rarr; ${r0.route.name} (<b>${Math.round(r0.route.dist_m)}${mUnit}</b>)`;
         document.getElementById("mbb-title").textContent = `${g0} → ${r0.route.name}`;
-        document.getElementById("mbb-sub").textContent = `${Math.round(r0.route.dist_m)} m • ${r0.route.time_norm_min}–${r0.route.time_crowd_min} ${minUnit}`;
+        document.getElementById("mbb-sub").textContent = `${Math.round(r0.route.dist_m)} ${mUnit} • ${r0.route.time_norm_min}–${r0.route.time_crowd_min} ${minUnit}`;
       } else {
-        const labels = results.map(r => LANG === "en" ? MODE_MAP[r.modeKey].en : MODE_MAP[r.modeKey].id).join(" + ");
+        const labels = results.map(r => modeLabel(MODE_MAP[r.modeKey])).join(" + ");
         const originLbl = isAuto ? t("bestGateShort") : formatGateShort(gateById[selectedGateOption].name);
         document.getElementById("map-pill").innerHTML = `<b>${results.length} ${t("activeRoutes")}</b> ${labels} (${originLbl})`;
         document.getElementById("mbb-title").textContent = `${results.length} ${t("activeRoutes")} ${labels}`;
@@ -1151,7 +1359,7 @@
           });
 
           if (nearest) {
-            const distText = minDist < 1000 ? `${Math.round(minDist)} m` : `${(minDist / 1000).toFixed(1)} km`;
+            const distText = minDist < 1000 ? `${Math.round(minDist)} ${t("meter")}` : `${(minDist / 1000).toFixed(1)} km`;
             const gShort = formatGateShort(nearest.name);
             if (minDist <= 2500) {
               banner.innerHTML = I18N[LANG].gpsNear(gShort, distText);
@@ -1216,6 +1424,7 @@
             `;
           });
           m.addTo(modeLayers[mk]);
+          facMarkers[f.id] = m;
         });
 
         APP.isochrones.forEach(iso => {
