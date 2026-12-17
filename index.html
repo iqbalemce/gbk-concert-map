@@ -176,7 +176,7 @@
       color: var(--ink-muted);
     }
 
-    /* Step 1: Multi-Select Checklist Chips (Synced with Map Layers & Route Colors) */
+    /* Step 1: Multi-Select Checklist Chips */
     .mode-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -187,24 +187,24 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      padding: 6px 7px;
+      padding: 6px 6px;
       border-radius: 7px;
       background: var(--surface);
       border: 1.5px solid var(--border);
       cursor: pointer;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--ink-secondary);
       user-select: none;
       transition: all 0.12s;
+      white-space: nowrap;
+      overflow: hidden;
     }
     .mode-chk:hover { background: var(--surface-hover); }
-    .mode-chk input[type="checkbox"] {
-      display: none;
-    }
+    .mode-chk input[type="checkbox"] { display: none; }
     .mode-chk .m-dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       flex-shrink: 0;
       opacity: 0.45;
@@ -215,9 +215,7 @@
       font-weight: 700;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
     }
-    .mode-chk.checked .m-dot {
-      opacity: 1;
-    }
+    .mode-chk.checked .m-dot { opacity: 1; }
 
     /* Step 2: Origin Row (Dropdown + GPS) */
     .origin-row {
@@ -283,7 +281,7 @@
       padding: 10px 11px;
       margin-bottom: 8px;
       cursor: pointer;
-      transition: background 0.12s, box-shadow 0.12s;
+      transition: background 0.12s;
     }
     .route-card:hover { background: var(--surface); }
     .rc-head {
@@ -446,6 +444,42 @@
     }
     .map-pill b { color: var(--navy); }
 
+    /* Language Toggle (IND / ENG) placed directly below top-left Zoom In/Out */
+    .map-lang-fab {
+      position: absolute;
+      top: 84px;
+      left: 10px;
+      z-index: 900;
+      width: 34px;
+      background: #ffffff;
+      border: 2px solid rgba(0, 0, 0, 0.2);
+      background-clip: padding-box;
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      cursor: pointer;
+      padding: 0;
+    }
+    .lang-opt {
+      font-size: 9.5px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 6px 0;
+      text-align: center;
+      color: var(--ink-muted);
+      background: #ffffff;
+      letter-spacing: 0.2px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .lang-opt + .lang-opt {
+      border-top: 1px solid var(--border);
+    }
+    .lang-opt.active {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
     /* GPS Button neatly right below Basemap Layer Switcher (top-right) */
     .map-gps-fab {
       position: absolute;
@@ -466,14 +500,11 @@
     }
     .map-gps-fab:hover { background: var(--surface-hover); }
 
-    /* Subtle hover brightening for dimmed gates */
     .gate-dimmed {
       opacity: 0.34;
       transition: opacity 0.18s ease;
     }
-    .gate-dimmed:hover {
-      opacity: 0.95;
-    }
+    .gate-dimmed:hover { opacity: 0.95; }
 
     /* Persistent Mobile Bottom Bar */
     #mobile-bottom-bar {
@@ -554,19 +585,16 @@
     <aside id="sidebar">
       <div class="app-header">
         <div>
-          <div class="brand-title">Peta Akses Keluar GBK</div>
-          <div class="brand-sub">Konser BTS &bull; 26–28 Des 2026</div>
+          <div class="brand-title" id="txt-title">Peta Akses Keluar GBK</div>
+          <div class="brand-sub" id="txt-sub">Konser BTS &bull; 26–28 Des 2026</div>
         </div>
         <div class="header-actions">
           <button class="btn-info" onclick="toggleInfo()" title="Info & Disclaimer">i</button>
-          <button class="btn-close-sheet" onclick="toggleSheet(false)">Lihat Peta</button>
+          <button class="btn-close-sheet" id="txt-view-map" onclick="toggleSheet(false)">Lihat Peta</button>
         </div>
       </div>
 
-      <div id="info-drawer">
-        <b>Panduan Independen (Non-Resmi)</b> oleh Iqbal Maulana Cipta (MerCator Company).
-        Jaringan pejalan kaki dari OpenStreetMap. Estimasi waktu normal 4,5 km/jam; padat pasca-konser 2,8 km/jam.
-      </div>
+      <div id="info-drawer"></div>
 
       <div class="tabs">
         <button class="tab-btn active" id="tab-routes-btn" onclick="switchTab('routes')">Cari Rute</button>
@@ -574,15 +602,14 @@
       </div>
 
       <div class="panel-body">
-        <!-- TAB 1: MULTI-SELECT CHECKLIST + GATE + MULTI-ROUTE RESULTS -->
         <div id="pane-routes" class="tab-pane active">
           <div class="step-row-head">
-            <span class="step-lbl">1. Mau naik apa / cari apa?</span>
-            <span class="step-hint">Bisa pilih &gt;1</span>
+            <span class="step-lbl" id="txt-step1">1. Mau naik apa / cari apa?</span>
+            <span class="step-hint" id="txt-multi-hint">Bisa pilih &gt;1</span>
           </div>
           <div class="mode-grid" id="mode-grid"></div>
 
-          <span class="step-lbl" style="margin-bottom:6px;">2. Keluar dari pintu mana?</span>
+          <span class="step-lbl" id="txt-step2" style="margin-bottom:6px;">2. Keluar dari pintu mana?</span>
           <div class="origin-row">
             <select id="gate-select" class="gate-select" onchange="onGateChange(this.value)"></select>
             <button id="btn-gps-top" class="btn-gps" onclick="locateUser()">
@@ -595,37 +622,34 @@
           <div id="result-area"></div>
         </div>
 
-        <!-- TAB 2: EXTRA MAP OVERLAYS -->
         <div id="pane-layers" class="tab-pane">
           <div class="layer-section">
-            <div class="layer-section-title">Tampilan Peta Tambahan</div>
+            <div class="layer-section-title" id="txt-extra-title">Tampilan Peta Tambahan</div>
             <div class="chk-list">
               <label class="chk-item">
                 <input type="checkbox" checked onchange="toggleExtraLayer('gates', this.checked)" />
                 <div>
-                  <span class="swatch" style="background:#1b365d;"></span><b>Pintu Keluar GBK (12)</b>
-                  <span class="chk-sub">Pintu yang tidak dipilih otomatis dibuat transparan agar peta bersih.</span>
+                  <span class="swatch" style="background:#1b365d;"></span><b id="txt-lyr-gates">Pintu Keluar GBK (12)</b>
+                  <span class="chk-sub" id="txt-lyr-gates-sub">Pintu yang tidak dipilih otomatis dibuat transparan agar peta bersih.</span>
                 </div>
               </label>
               <label class="chk-item">
                 <input type="checkbox" checked onchange="toggleExtraLayer('routes', this.checked)" />
                 <div>
-                  <span class="swatch" style="background:#2563eb;"></span><b>Garis Rute Berwarna</b>
-                  <span class="chk-sub">Warna garis otomatis mengikuti warna moda yang dicentang.</span>
+                  <span class="swatch" style="background:#2563eb;"></span><b id="txt-lyr-routes">Garis Rute Berwarna</b>
+                  <span class="chk-sub" id="txt-lyr-routes-sub">Warna garis otomatis mengikuti warna moda yang dicentang.</span>
                 </div>
               </label>
               <label class="chk-item">
                 <input type="checkbox" onchange="toggleExtraLayer('isochrone', this.checked)" />
                 <div>
-                  <span class="swatch" style="background:#7c3aed;"></span><b>Zona Waktu Jalan Kaki (Isochrone)</b>
-                  <span class="chk-sub">Jangkauan 5, 10, dan 15 menit jalan kaki dari kawasan GBK.</span>
+                  <span class="swatch" style="background:#7c3aed;"></span><b id="txt-lyr-iso">Zona Waktu Jalan Kaki (Isochrone)</b>
+                  <span class="chk-sub" id="txt-lyr-iso-sub">Jangkauan 5, 10, dan 15 menit jalan kaki dari kawasan GBK.</span>
                 </div>
               </label>
             </div>
           </div>
-          <p style="font-size:11.5px; color:#64748b; line-height:1.45;">
-            <b>Tips:</b> Simbol fasilitas (MRT, TransJakarta, KRL, LRT, Ojol, Mall, Masjid, RS) di peta otomatis mengikuti apa saja yang kamu centang pada menu <b>Cari Rute</b> agar peta tidak penuh.
-          </p>
+          <p id="txt-lyr-tip" style="font-size:11.5px; color:#64748b; line-height:1.45;"></p>
         </div>
       </div>
     </aside>
@@ -634,7 +658,14 @@
       <div class="map-pill" id="map-pill">Memuat peta...</div>
       <div id="map"></div>
 
-      <button class="map-gps-fab" onclick="locateUser()" title="Deteksi Lokasi GPS Saya">
+      <!-- Language Toggle (IND / ENG) directly below Zoom In / Out (top-left) -->
+      <button class="map-lang-fab" onclick="toggleLang()" title="Switch Language (IND / ENG)">
+        <span class="lang-opt active" id="lang-ind">IND</span>
+        <span class="lang-opt" id="lang-eng">ENG</span>
+      </button>
+
+      <!-- GPS Button neatly below Basemap Layer Switcher (top-right) -->
+      <button class="map-gps-fab" onclick="locateUser()" title="GPS">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
       </button>
 
@@ -643,7 +674,7 @@
           <span class="mbb-title" id="mbb-title">Cari Rute Keluar GBK</span>
           <span class="mbb-sub" id="mbb-sub">Ketuk untuk pilih moda, pintu &amp; GPS</span>
         </div>
-        <span class="mbb-cta">Buka Menu &and;</span>
+        <span class="mbb-cta" id="txt-open-menu">Buka Menu &and;</span>
       </button>
     </div>
   </div>
@@ -651,23 +682,113 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     let APP = null;
+    let LANG = "id"; // "id" | "en"
 
-    // 8 Distinct Modes with Dedicated Colors (Routes + Markers + Checklist Dots all match!)
+    const I18N = {
+      id: {
+        title: "Peta Akses Keluar GBK",
+        sub: "Konser BTS &bull; 26–28 Des 2026",
+        viewMap: "Lihat Peta",
+        openMenu: "Buka Menu &and;",
+        infoHtml: "<b>Panduan Independen (Non-Resmi)</b> oleh Iqbal Maulana Cipta (MerCator Company). Jaringan pejalan kaki dari OpenStreetMap. Estimasi waktu normal 4,5 km/jam; padat pasca-konser 2,8 km/jam.",
+        tabRoutes: "Cari Rute",
+        tabLayers: "Opsi Peta",
+        step1: "1. Mau naik apa / cari apa?",
+        multiHint: "Bisa pilih >1",
+        step2: "2. Keluar dari pintu mana?",
+        autoGate: "Cari Pintu Terbaik (Masih di Stadion)",
+        bestGateShort: "Pintu Terbaik",
+        suggestedExit: "Saran Keluar:",
+        fromGate: "Dari",
+        normal: "Normal:",
+        crowd: "Padat:",
+        min: "mnt",
+        showOnMap: "Lihat di Peta",
+        emptyState: "Centang minimal 1 transportasi atau fasilitas di atas untuk melihat rute di peta.",
+        pillEmpty: "Pilih transportasi / fasilitas di menu",
+        mbbEmptyTitle: "Belum ada moda dipilih",
+        mbbEmptySub: "Ketuk untuk memilih MRT, TJ, KRL, dll.",
+        activeRoutes: "Rute Aktif:",
+        tapDetails: "Ketuk untuk detail",
+        ojolNote: "*Estimasi luar ring macet (menunggu konfirmasi PPKGBK).",
+        extraTitle: "Tampilan Peta Tambahan",
+        lyrGates: "Pintu Keluar GBK (12)",
+        lyrGatesSub: "Pintu yang tidak dipilih otomatis dibuat transparan agar peta bersih.",
+        lyrRoutes: "Garis Rute Berwarna",
+        lyrRoutesSub: "Warna garis otomatis mengikuti warna moda yang dicentang.",
+        lyrIso: "Zona Waktu Jalan Kaki (Isochrone)",
+        lyrIsoSub: "Jangkauan 5, 10, dan 15 menit jalan kaki dari kawasan GBK.",
+        lyrTip: "<b>Tips:</b> Simbol fasilitas (MRT, TransJakarta, KRL, LRT, Ojol, Mall, Masjid, RS) di peta otomatis mengikuti apa saja yang kamu centang pada menu <b>Cari Rute</b> agar peta tidak penuh.",
+        pickGateBtn: "Pilih Pintu Ini",
+        youAreHere: "Posisi Anda",
+        gpsNoSupport: "Browser tidak mendukung akses GPS.",
+        gpsLocating: "Mendeteksi lokasi GPS Anda...",
+        gpsDenied: "Izin lokasi ditolak. Aktifkan izin lokasi di browser, atau pilih pintu manual.",
+        gpsFail: "Sinyal GPS belum terbaca. Silakan coba lagi atau pilih pintu manual.",
+        gpsNear: (g, d) => `Lokasi terdeteksi: terdekat ke <b>${g}</b> (&plusmn;${d}).`,
+        gpsFar: (g, d) => `Jarak Anda <b>${d}</b> dari GBK. Menampilkan pintu terdekat arah Anda: <b>${g}</b>.`,
+        isoLabel: (m, d) => `${m} Menit Jalan Kaki (≤ ${d} m)`
+      },
+      en: {
+        title: "GBK Concert Exit Map",
+        sub: "BTS Concert &bull; Dec 26–28, 2026",
+        viewMap: "View Map",
+        openMenu: "Open Menu &and;",
+        infoHtml: "<b>Independent Guide (Unofficial)</b> by Iqbal Maulana Cipta (MerCator Company). Pedestrian network via OpenStreetMap. Walking speed: 4.5 km/h normal; 2.8 km/h post-concert crowd.",
+        tabRoutes: "Find Route",
+        tabLayers: "Map Options",
+        step1: "1. Choose transport / facility",
+        multiHint: "Multi-select",
+        step2: "2. Exit from which gate?",
+        autoGate: "Best Gate (Still inside Stadium)",
+        bestGateShort: "Best Gate",
+        suggestedExit: "Suggested Exit:",
+        fromGate: "From",
+        normal: "Normal:",
+        crowd: "Crowd:",
+        min: "min",
+        showOnMap: "Show on Map",
+        emptyState: "Check at least 1 transport mode or facility above to display routes on the map.",
+        pillEmpty: "Select transport / facility in menu",
+        mbbEmptyTitle: "No mode selected",
+        mbbEmptySub: "Tap to select MRT, TJ, KRL, etc.",
+        activeRoutes: "Active Routes:",
+        tapDetails: "Tap for details",
+        ojolNote: "*Estimated outer pick-up zone (pending GBK confirmation).",
+        extraTitle: "Additional Map Overlays",
+        lyrGates: "GBK Exit Gates (12)",
+        lyrGatesSub: "Unselected gates automatically dim so the map stays clean.",
+        lyrRoutes: "Color-Coded Route Lines",
+        lyrRoutesSub: "Route colors automatically match each selected transport mode.",
+        lyrIso: "Walking Time Zones (Isochrone)",
+        lyrIsoSub: "5, 10, and 15-minute walking reach around GBK complex.",
+        lyrTip: "<b>Tip:</b> Facility icons (MRT, TransJakarta, KRL, LRT, Ride-Hailing, Mall, Mosque, Hospital) automatically sync with your checkboxes in <b>Find Route</b> to avoid map clutter.",
+        pickGateBtn: "Select This Gate",
+        youAreHere: "Your Location",
+        gpsNoSupport: "Your browser does not support GPS location.",
+        gpsLocating: "Detecting your GPS location...",
+        gpsDenied: "Location permission denied. Enable location in browser settings, or pick a gate manually.",
+        gpsFail: "Unable to get GPS signal. Please try again or pick a gate manually.",
+        gpsNear: (g, d) => `Location found: nearest to <b>${g}</b> (&plusmn;${d}).`,
+        gpsFar: (g, d) => `You are <b>${d}</b> from GBK. Showing nearest gate from your direction: <b>${g}</b>.`,
+        isoLabel: (m, d) => `${m} Min Walk (≤ ${d} m)`
+      }
+    };
+
     const MODES = [
-      { key: "MRT",          label: "MRT",    short: "MRT",  color: "#2563eb" },
-      { key: "TransJakarta", label: "TJ",     short: "TJ",   color: "#dc2626" },
-      { key: "KRL",          label: "KRL",    short: "KRL",  color: "#ea580c" },
-      { key: "LRT",          label: "LRT",    short: "LRT",  color: "#7c3aed" },
-      { key: "Pick-Up Ojol", label: "Ojol",   short: "OJOL", color: "#16a34a" },
-      { key: "Mall",         label: "Mall",   short: "MALL", color: "#ca8a04" },
-      { key: "Masjid",       label: "Masjid", short: "MSJ",  color: "#0d9488" },
-      { key: "Rumah Sakit",  label: "RS",     short: "RS",   color: "#be123c" }
+      { key: "MRT",          id: "MRT",    en: "MRT",      shortId: "MRT",  shortEn: "MRT",  color: "#2563eb" },
+      { key: "TransJakarta", id: "TJ",     en: "TJ Bus",   shortId: "TJ",   shortEn: "TJ",   color: "#dc2626" },
+      { key: "KRL",          id: "KRL",    en: "KRL",      shortId: "KRL",  shortEn: "KRL",  color: "#ea580c" },
+      { key: "LRT",          id: "LRT",    en: "LRT",      shortId: "LRT",  shortEn: "LRT",  color: "#7c3aed" },
+      { key: "Pick-Up Ojol", id: "Ojol",   en: "Ride",     shortId: "OJOL", shortEn: "RIDE", color: "#16a34a" },
+      { key: "Mall",         id: "Mall",   en: "Mall",     shortId: "MALL", shortEn: "MALL", color: "#ca8a04" },
+      { key: "Masjid",       id: "Masjid", en: "Mosque",   shortId: "MSJ",  shortEn: "MSQ",  color: "#0d9488" },
+      { key: "Rumah Sakit",  id: "RS",     en: "Hospital", shortId: "RS",   shortEn: "HOSP", color: "#be123c" }
     ];
     const MODE_MAP = Object.fromEntries(MODES.map(m => [m.key, m]));
 
-    // Default checked modes: MRT (clean single start, user can check TJ/KRL/etc. for multi-route!)
     const selectedModes = new Set(["MRT"]);
-    let selectedGateOption = "AUTO"; // "AUTO" or "G01".."G12"
+    let selectedGateOption = "AUTO";
 
     const map = L.map("map", { zoomControl: true }).setView([-6.2188, 106.8035], 15);
 
@@ -686,12 +807,11 @@
     });
 
     L.control.layers({
-      "Peta Jalan (Standar)": lightBase,
-      "Citra Satelit": satBase,
-      "Mode Gelap": darkBase
+      "Street Map": lightBase,
+      "Satellite": satBase,
+      "Dark Mode": darkBase
     }, null, { position: "topright" }).addTo(map);
 
-    // Separate LayerGroup per mode so Rule 2 (Map markers strictly synced with checklist!) works 100%
     const modeLayers = {};
     MODES.forEach(m => { modeLayers[m.key] = L.layerGroup(); });
 
@@ -706,6 +826,49 @@
     const facById = {};
     const gateById = {};
     const routeLinesByMode = {};
+
+    function t(key) { return I18N[LANG][key]; }
+    function formatGateName(name) {
+      if (LANG === "en") return name.replace(/^Pintu /, "Gate ");
+      return name;
+    }
+    function formatGateShort(name) {
+      return formatGateName(name.split(" (")[0]);
+    }
+
+    function toggleLang() {
+      LANG = LANG === "id" ? "en" : "id";
+      document.documentElement.lang = LANG;
+      document.getElementById("lang-ind").classList.toggle("active", LANG === "id");
+      document.getElementById("lang-eng").classList.toggle("active", LANG === "en");
+      applyStaticTranslations();
+      if (APP) {
+        rebuildGateDropdown();
+        renderModeChecklist();
+        updateAll(false);
+      }
+    }
+
+    function applyStaticTranslations() {
+      document.getElementById("txt-title").textContent = t("title");
+      document.getElementById("txt-sub").innerHTML = t("sub");
+      document.getElementById("txt-view-map").textContent = t("viewMap");
+      document.getElementById("txt-open-menu").innerHTML = t("openMenu");
+      document.getElementById("info-drawer").innerHTML = t("infoHtml");
+      document.getElementById("tab-routes-btn").textContent = t("tabRoutes");
+      document.getElementById("tab-layers-btn").textContent = t("tabLayers");
+      document.getElementById("txt-step1").textContent = t("step1");
+      document.getElementById("txt-multi-hint").textContent = t("multiHint");
+      document.getElementById("txt-step2").textContent = t("step2");
+      document.getElementById("txt-extra-title").textContent = t("extraTitle");
+      document.getElementById("txt-lyr-gates").textContent = t("lyrGates");
+      document.getElementById("txt-lyr-gates-sub").textContent = t("lyrGatesSub");
+      document.getElementById("txt-lyr-routes").textContent = t("lyrRoutes");
+      document.getElementById("txt-lyr-routes-sub").textContent = t("lyrRoutesSub");
+      document.getElementById("txt-lyr-iso").textContent = t("lyrIso");
+      document.getElementById("txt-lyr-iso-sub").textContent = t("lyrIsoSub");
+      document.getElementById("txt-lyr-tip").innerHTML = t("lyrTip");
+    }
 
     function toggleInfo() { document.getElementById("info-drawer").classList.toggle("open"); }
     function toggleSheet(open) { document.getElementById("sidebar").classList.toggle("collapsed", !open); }
@@ -737,9 +900,9 @@
       return subcat;
     }
 
-    // Rule 1: Active gate(s) are 100% opaque & prominent; all other gates are dimmed (transparent)
     function makeGateIcon(gid, isActive, hasAnyActive) {
-      const num = gid.replace("G0", "P").replace("G", "P");
+      const prefix = LANG === "en" ? "G" : "P";
+      const num = gid.replace("G0", prefix).replace("G", prefix);
       const bg = isActive ? "#1b365d" : "#475569";
       const size = isActive ? 29 : 22;
       const border = isActive ? "3px solid #ffffff" : "1.5px solid #ffffff";
@@ -753,23 +916,42 @@
 
     function makeFacIcon(f) {
       const mk = normalizeModeKey(f.subcategory);
-      const mInfo = MODE_MAP[mk] || { short: "POI", color: "#475569" };
+      const mInfo = MODE_MAP[mk] || { shortId: "POI", shortEn: "POI", color: "#475569" };
+      const lbl = LANG === "en" ? mInfo.shortEn : mInfo.shortId;
       return L.divIcon({
         className: "custom-fac",
-        html: `<div style="display:inline-block;width:max-content;background:${mInfo.color};color:#fff;font-weight:700;font-size:9.5px;padding:2px 6px;border-radius:5px;border:1.5px solid #fff;box-shadow:0 1px 5px rgba(15,23,42,0.35);white-space:nowrap;transform:translate(-50%,-50%);">${mInfo.short}</div>`,
+        html: `<div style="display:inline-block;width:max-content;background:${mInfo.color};color:#fff;font-weight:700;font-size:9.5px;padding:2px 6px;border-radius:5px;border:1.5px solid #fff;box-shadow:0 1px 5px rgba(15,23,42,0.35);white-space:nowrap;transform:translate(-50%,-50%);">${lbl}</div>`,
         iconSize: [0, 0]
       });
+    }
+
+    function rebuildGateDropdown() {
+      const sel = document.getElementById("gate-select");
+      sel.innerHTML = "";
+      const autoOpt = document.createElement("option");
+      autoOpt.value = "AUTO";
+      autoOpt.textContent = t("autoGate");
+      sel.appendChild(autoOpt);
+
+      APP.gates.forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = g.id;
+        opt.textContent = formatGateName(g.name);
+        sel.appendChild(opt);
+      });
+      sel.value = selectedGateOption;
     }
 
     function renderModeChecklist() {
       document.getElementById("mode-grid").innerHTML = MODES.map(m => {
         const isChk = selectedModes.has(m.key);
         const borderStyle = isChk ? `border-color:${m.color};` : "";
+        const lbl = LANG === "en" ? m.en : m.id;
         return `
           <label class="mode-chk ${isChk ? 'checked' : ''}" style="${borderStyle}">
             <input type="checkbox" ${isChk ? 'checked' : ''} onchange="toggleMode('${m.key}', this.checked)" />
             <span class="m-dot" style="background:${m.color};"></span>
-            <span>${m.label}</span>
+            <span>${lbl}</span>
           </label>
         `;
       }).join("");
@@ -816,7 +998,6 @@
     }
 
     function updateAll(fitMap = true) {
-      // Rule 2: Sync facility marker layers strictly with checked modes
       MODES.forEach(m => {
         if (selectedModes.has(m.key)) {
           if (!map.hasLayer(modeLayers[m.key])) map.addLayer(modeLayers[m.key]);
@@ -825,7 +1006,6 @@
         }
       });
 
-      // Compute best route per checked mode
       const results = [];
       MODES.forEach(m => {
         if (selectedModes.has(m.key)) {
@@ -834,7 +1014,6 @@
         }
       });
 
-      // Rule 1: Highlight active gate(s) & make all unselected gates transparent
       const activeGateIds = new Set();
       if (selectedGateOption !== "AUTO") {
         activeGateIds.add(selectedGateOption);
@@ -849,7 +1028,6 @@
         gateMarkers[g.id].setZIndexOffset(isAct ? 600 : 100);
       });
 
-      // Rule 3: Draw color-coded route polylines for EVERY checked mode
       extraLayers.routes.clearLayers();
       Object.keys(routeLinesByMode).forEach(k => delete routeLinesByMode[k]);
 
@@ -857,22 +1035,14 @@
       results.forEach(res => {
         const mInfo = MODE_MAP[res.modeKey];
         const col = mInfo.color;
-        const gShort = res.gate.name.split(" (")[0];
+        const gShort = formatGateShort(res.gate.name);
+        const mLabel = LANG === "en" ? mInfo.en : mInfo.id;
 
-        // Crisp white casing under colored route
-        L.polyline(res.route.latlngs, {
-          color: "#ffffff",
-          weight: 7,
-          opacity: 0.9
-        }).addTo(extraLayers.routes);
-
-        // Colored route matching transport/facility color
+        L.polyline(res.route.latlngs, { color: "#ffffff", weight: 7, opacity: 0.9 }).addTo(extraLayers.routes);
         const line = L.polyline(res.route.latlngs, {
-          color: col,
-          weight: 4.5,
-          opacity: 0.98
+          color: col, weight: 4.5, opacity: 0.98
         }).bindTooltip(
-          `<b>${mInfo.label}:</b> ${gShort} &rarr; ${res.route.name} (${Math.round(res.route.dist_m)} m)`,
+          `<b>${mLabel}:</b> ${gShort} &rarr; ${res.route.name} (${Math.round(res.route.dist_m)} m)`,
           { sticky: true }
         ).addTo(extraLayers.routes);
 
@@ -880,71 +1050,69 @@
         allBounds.push(line.getBounds());
       });
 
-      // Fit map to all active routes
       if (fitMap && allBounds.length > 0) {
         let combined = allBounds[0];
         for (let i = 1; i < allBounds.length; i++) combined = combined.extend(allBounds[i]);
         map.fitBounds(combined, { padding: [58, 58], maxZoom: 17 });
       }
 
-      // Render cards & summary pills
       const resDiv = document.getElementById("result-area");
       if (results.length === 0) {
-        resDiv.innerHTML = `<div class="empty-state">Centang minimal 1 transportasi atau fasilitas di atas untuk melihat rute di peta.</div>`;
-        document.getElementById("map-pill").textContent = "Pilih transportasi / fasilitas di menu";
-        document.getElementById("mbb-title").textContent = "Belum ada moda dipilih";
-        document.getElementById("mbb-sub").textContent = "Ketuk untuk memilih MRT, TJ, KRL, dll.";
+        resDiv.innerHTML = `<div class="empty-state">${t("emptyState")}</div>`;
+        document.getElementById("map-pill").textContent = t("pillEmpty");
+        document.getElementById("mbb-title").textContent = t("mbbEmptyTitle");
+        document.getElementById("mbb-sub").textContent = t("mbbEmptySub");
         return;
       }
 
       const isAuto = selectedGateOption === "AUTO";
+      const minUnit = t("min");
       resDiv.innerHTML = results.map(res => {
         const mInfo = MODE_MAP[res.modeKey];
-        const gShort = res.gate.name.split(" (")[0];
+        const gShort = formatGateShort(res.gate.name);
         const f = facById[res.route.fac_id];
-        const gateLbl = isAuto ? `Saran Keluar: ${gShort}` : `Dari ${gShort}`;
+        const gateLbl = isAuto ? `${t("suggestedExit")} ${gShort}` : `${t("fromGate")} ${gShort}`;
+        const badgeLbl = LANG === "en" ? mInfo.en : res.route.subcategory;
         const ojolNote = f.category === "Zona Ojol"
-          ? `<div class="rc-note">*Estimasi luar ring macet (menunggu konfirmasi PPKGBK).</div>`
+          ? `<div class="rc-note">${t("ojolNote")}</div>`
           : "";
 
         return `
           <div class="route-card" style="border-left-color:${mInfo.color};" onclick="zoomToModeRoute('${res.modeKey}', false)">
             <div class="rc-head">
               <span class="rc-gate-tag">${gateLbl}</span>
-              <span class="mode-badge" style="background:${mInfo.color};">${res.route.subcategory}</span>
+              <span class="mode-badge" style="background:${mInfo.color};">${badgeLbl}</span>
             </div>
             <div class="rc-name">${res.route.name}</div>
             <div class="rc-meta">
               <span><b>${Math.round(res.route.dist_m)} m</b></span>
-              <span>Normal: <b>${res.route.time_norm_min} mnt</b></span>
-              <span class="rc-crowd">Padat: <b>${res.route.time_crowd_min} mnt</b></span>
+              <span>${t("normal")} <b>${res.route.time_norm_min} ${minUnit}</b></span>
+              <span class="rc-crowd">${t("crowd")} <b>${res.route.time_crowd_min} ${minUnit}</b></span>
             </div>
             ${ojolNote}
             <div class="rc-actions">
-              <button class="btn-action" onclick="event.stopPropagation(); zoomToModeRoute('${res.modeKey}', true)">Lihat di Peta</button>
+              <button class="btn-action" onclick="event.stopPropagation(); zoomToModeRoute('${res.modeKey}', true)">${t("showOnMap")}</button>
               <a class="btn-action primary" href="${gmapsWalkUrl(res.gate, f)}" target="_blank" onclick="event.stopPropagation()">Google Maps &nearr;</a>
             </div>
           </div>
         `;
       }).join("");
 
-      // Update top pill & mobile bottom bar
       if (results.length === 1) {
         const r0 = results[0];
-        const g0 = r0.gate.name.split(" (")[0];
+        const g0 = formatGateShort(r0.gate.name);
         document.getElementById("map-pill").innerHTML = `<b>${g0}</b> &rarr; ${r0.route.name} (<b>${Math.round(r0.route.dist_m)} m</b>)`;
         document.getElementById("mbb-title").textContent = `${g0} → ${r0.route.name}`;
-        document.getElementById("mbb-sub").textContent = `${Math.round(r0.route.dist_m)} m • ${r0.route.time_norm_min}–${r0.route.time_crowd_min} mnt`;
+        document.getElementById("mbb-sub").textContent = `${Math.round(r0.route.dist_m)} m • ${r0.route.time_norm_min}–${r0.route.time_crowd_min} ${minUnit}`;
       } else {
-        const labels = results.map(r => MODE_MAP[r.modeKey].label).join(" + ");
-        const originLbl = isAuto ? "Pintu Terbaik" : gateById[selectedGateOption].name.split(" (")[0];
-        document.getElementById("map-pill").innerHTML = `<b>${results.length} Rute Aktif:</b> ${labels} (${originLbl})`;
-        document.getElementById("mbb-title").textContent = `${results.length} Rute Aktif: ${labels}`;
-        document.getElementById("mbb-sub").textContent = `Dari ${originLbl} • Ketuk untuk detail`;
+        const labels = results.map(r => LANG === "en" ? MODE_MAP[r.modeKey].en : MODE_MAP[r.modeKey].id).join(" + ");
+        const originLbl = isAuto ? t("bestGateShort") : formatGateShort(gateById[selectedGateOption].name);
+        document.getElementById("map-pill").innerHTML = `<b>${results.length} ${t("activeRoutes")}</b> ${labels} (${originLbl})`;
+        document.getElementById("mbb-title").textContent = `${results.length} ${t("activeRoutes")} ${labels}`;
+        document.getElementById("mbb-sub").textContent = `${t("fromGate")} ${originLbl} • ${t("tapDetails")}`;
       }
     }
 
-    // ================= GPS LOCATION =================
     function locateUser() {
       const banner = document.getElementById("gps-banner");
       const btn = document.getElementById("btn-gps-top");
@@ -952,14 +1120,14 @@
       if (!navigator.geolocation) {
         banner.className = "gps-banner error";
         banner.style.display = "block";
-        banner.textContent = "Browser tidak mendukung akses GPS.";
+        banner.textContent = t("gpsNoSupport");
         return;
       }
 
       btn.classList.add("locating");
       banner.className = "gps-banner";
       banner.style.display = "block";
-      banner.textContent = "Mendeteksi lokasi GPS Anda...";
+      banner.textContent = t("gpsLocating");
 
       navigator.geolocation.getCurrentPosition(
         (pos) => {
@@ -973,7 +1141,7 @@
           }).addTo(extraLayers.gps);
           L.circleMarker([uLat, uLon], {
             radius: 7, color: "#ffffff", weight: 2.5, fillColor: "#2563eb", fillOpacity: 1
-          }).bindPopup("<b>Posisi Anda</b>").addTo(extraLayers.gps);
+          }).bindPopup(`<b>${t("youAreHere")}</b>`).addTo(extraLayers.gps);
 
           let nearest = null;
           let minDist = Infinity;
@@ -984,14 +1152,14 @@
 
           if (nearest) {
             const distText = minDist < 1000 ? `${Math.round(minDist)} m` : `${(minDist / 1000).toFixed(1)} km`;
-            const gShort = nearest.name.split(" (")[0];
+            const gShort = formatGateShort(nearest.name);
             if (minDist <= 2500) {
-              banner.innerHTML = `Lokasi terdeteksi: terdekat ke <b>${gShort}</b> (&plusmn;${distText}).`;
+              banner.innerHTML = I18N[LANG].gpsNear(gShort, distText);
               L.polyline([[uLat, uLon], [nearest.lat, nearest.lon]], {
                 color: "#2563eb", weight: 2.5, dashArray: "4, 6", opacity: 0.85
               }).addTo(extraLayers.gps);
             } else {
-              banner.innerHTML = `Jarak Anda <b>${distText}</b> dari GBK. Menampilkan pintu terdekat arah Anda: <b>${gShort}</b>.`;
+              banner.innerHTML = I18N[LANG].gpsFar(gShort, distText);
             }
             onGateChange(nearest.id);
           }
@@ -1000,42 +1168,33 @@
           btn.classList.remove("locating");
           banner.className = "gps-banner error";
           banner.style.display = "block";
-          banner.textContent = err.code === 1
-            ? "Izin lokasi ditolak. Aktifkan izin lokasi di browser, atau pilih pintu manual."
-            : "Sinyal GPS belum terbaca. Silakan coba lagi atau pilih pintu manual.";
+          banner.textContent = err.code === 1 ? t("gpsDenied") : t("gpsFail");
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
       );
     }
+
+    applyStaticTranslations();
 
     fetch("data/app_data.json")
       .then(r => r.json())
       .then(data => {
         APP = data;
 
-        const sel = document.getElementById("gate-select");
-        const autoOpt = document.createElement("option");
-        autoOpt.value = "AUTO";
-        autoOpt.textContent = "Cari Pintu Terbaik (Masih di Stadion)";
-        sel.appendChild(autoOpt);
-
         APP.gates.forEach(g => {
           gateById[g.id] = g;
-          const opt = document.createElement("option");
-          opt.value = g.id;
-          opt.textContent = g.name;
-          sel.appendChild(opt);
-
           const m = L.marker([g.lat, g.lon], { icon: makeGateIcon(g.id, false, false), zIndexOffset: 100 });
-          m.bindPopup(`
-            <div class="pop-title">${g.name}</div>
+          m.bindPopup(() => `
+            <div class="pop-title">${formatGateName(g.name)}</div>
             <div class="pop-meta">${g.notes}</div>
-            <button class="pop-btn" onclick="onGateChange('${g.id}')">Pilih Pintu Ini</button>
+            <button class="pop-btn" onclick="onGateChange('${g.id}')">${t("pickGateBtn")}</button>
           `);
           m.on("click", () => onGateChange(g.id));
           m.addTo(extraLayers.gates);
           gateMarkers[g.id] = m;
         });
+
+        rebuildGateDropdown();
 
         APP.facilities.forEach(f => {
           facById[f.id] = f;
@@ -1051,7 +1210,7 @@
               <div class="pop-meta">
                 <b>${f.category} &bull; ${f.subcategory}</b><br/>
                 ${f.notes}
-                ${f.category === 'Zona Ojol' ? '<br/><span style="color:#b45309;">*Estimasi, menunggu konfirmasi PPKGBK</span>' : ''}
+                ${f.category === 'Zona Ojol' ? `<br/><span style="color:#b45309;">${t("ojolNote")}</span>` : ''}
               </div>
               <a class="pop-btn" href="${gmapsWalkUrl(g, f)}" target="_blank">Google Maps &nearr;</a>
             `;
@@ -1067,14 +1226,14 @@
               fillColor: iso.color,
               fillOpacity: iso.minutes === 5 ? 0.20 : (iso.minutes === 10 ? 0.12 : 0.07)
             }
-          }).bindTooltip(iso.label, { sticky: true }).addTo(extraLayers.isochrone);
+          }).bindTooltip(() => I18N[LANG].isoLabel(iso.minutes, iso.minutes * 75), { sticky: true }).addTo(extraLayers.isochrone);
         });
 
         renderModeChecklist();
         updateAll(true);
       })
       .catch(err => {
-        document.getElementById("map-pill").textContent = "Gagal memuat data: " + err;
+        document.getElementById("map-pill").textContent = "Error: " + err;
       });
   </script>
 </body>
