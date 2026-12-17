@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Peta Akses Keluar GBK — Konser BTS 26–28 Des 2026</title>
   <meta name="description" content="Peta panduan rute jalan kaki terdekat dari Pintu Keluar GBK ke MRT, TransJakarta, KRL, LRT, titik ojol, mall, masjid, dan rumah sakit." />
+  <!-- Google Analytics 4 (GA4) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-36ZY9ZLDZP"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-36ZY9ZLDZP');
+    function trackEvent(name, params) {
+      if (typeof gtag === 'function') gtag('event', name, params || {});
+    }
+  </script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
@@ -982,6 +993,7 @@
 
     function setLang(code) {
       LANG = code;
+      trackEvent("ganti_bahasa", { bahasa: code });
       document.documentElement.lang = code;
       document.getElementById("lang-btn").textContent = t("btnCode");
       ["id", "en", "zh"].forEach(c => {
@@ -1151,6 +1163,7 @@
     function toggleMode(modeKey, checked) {
       if (checked) selectedModes.add(modeKey);
       else selectedModes.delete(modeKey);
+      trackEvent("pilih_moda", { moda: modeKey, aktif: checked });
       renderModeChecklist();
       updateAll(true);
     }
@@ -1158,6 +1171,7 @@
     function onGateChange(val) {
       selectedGateOption = val;
       document.getElementById("gate-select").value = val;
+      trackEvent("pilih_pintu", { pintu: val });
       updateAll(true);
     }
 
@@ -1300,7 +1314,7 @@
             ${ojolNote}
             <div class="rc-actions">
               <button class="btn-action" onclick="event.stopPropagation(); zoomToModeRoute('${res.modeKey}', true)">${t("showOnMap")}</button>
-              <a class="btn-action primary" href="${gmapsWalkUrl(res.gate, f)}" target="_blank" onclick="event.stopPropagation()">Google Maps &nearr;</a>
+              <a class="btn-action primary" href="${gmapsWalkUrl(res.gate, f)}" target="_blank" onclick="event.stopPropagation(); trackEvent('buka_google_maps', { pintu: '${res.gate.id}', tujuan: '${res.route.name.replace(/'/g, '')}', moda: '${res.modeKey}' })">Google Maps &nearr;</a>
             </div>
           </div>
         `;
@@ -1369,6 +1383,7 @@
             } else {
               banner.innerHTML = I18N[LANG].gpsFar(gShort, distText);
             }
+            trackEvent("gunakan_gps", { status: "sukses", pintu_terdekat: nearest.id, jarak_m: Math.round(minDist) });
             onGateChange(nearest.id);
           }
         },
@@ -1377,6 +1392,7 @@
           banner.className = "gps-banner error";
           banner.style.display = "block";
           banner.textContent = err.code === 1 ? t("gpsDenied") : t("gpsFail");
+          trackEvent("gunakan_gps", { status: err.code === 1 ? "ditolak" : "gagal" });
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
       );
