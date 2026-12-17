@@ -1,14 +1,16 @@
-# GBK Concert Exit & Closest Facility Map (BTS 26–28 Des 2026)
+# GBK Concert Exit & Closest Facility Map (BTS — Dec 26–28, 2026)
 
-Peta web interaktif (*WebGIS Mobile-First*) berbasis analisis jaringan pejalan kaki (*Closest Facility* & *Isochrone* OpenStreetMap) untuk membantu penonton Konser BTS di Kompleks Gelora Bung Karno (GBK), 26–28 Desember 2026, menemukan jalur keluar tercepat menuju transportasi umum dan fasilitas sekitar.
+An interactive, mobile-first WebGIS powered by OpenStreetMap pedestrian network analysis (*Closest Facility* & *Isochrone*) to help attendees of the BTS Concert at Gelora Bung Karno (GBK), Jakarta (December 26–28, 2026) quickly find the shortest walking exit routes to public transit and nearby facilities.
 
-## Fitur Utama
-- **12 Pintu Keluar GBK (Terverifikasi):** Pilih pintu lewat dropdown atau klik pin langsung di peta.
-- **Pilihan #1 Terdekat + Plan B (Alternatif):** Menampilkan rute jalan kaki terpendek + estimasi waktu tempuh normal (`4,5 km/jam`) dan padat pasca-konser (`2,8 km/jam`).
-- **Kontrol Layer Checkbox (Visible / Non-Visible):**
-  - Aktif default: Pintu Keluar GBK, Transportasi Umum (MRT, TransJakarta, KRL, LRT), Garis Rute.
-  - Opsional (toggle): Zona Pick-up Ojol, Mall & Kuliner, Masjid & Musholla, Rumah Sakit IGD, dan Zona Isochrone 5/10/15 menit.
-- **Navigasi 1-Klik ke Google Maps:** Langsung membuka arah jalan kaki di ponsel pengguna.
+**Live Map:** [https://iqbalemce.github.io/gbk-concert-map/](https://iqbalemce.github.io/gbk-concert-map/)
 
-## Catatan & Disclaimer
-Peta ini merupakan **inisiatif panduan independen (non-resmi & non-komersial)** yang disusun oleh **Iqbal Maulana Cipta (MerCator Company)**. Data jaringan jalan bersumber dari kontributor OpenStreetMap.
+## Key Features
+- **Multi-Select Transport & Facility Routing:** Compare routes to multiple modes simultaneously (**MRT, TransJakarta, KRL, LRT, Ride-Hailing Pick-Up, Malls, Mosques, and Hospitals**) with color-coded paths and on-map distance/time callouts.
+- **Smart Exit Recommendation & GPS Detection:** Automatically suggests the best GBK exit gate (*Gates 1–12*) for your chosen transport mode, or uses your phone's GPS to detect the nearest gate.
+- **Normal vs. Crowd Walking Estimates:** Displays walking time for both normal flow (`4.5 km/h`) and post-concert crowd conditions (`2.8 km/h`).
+- **Clean, Synced Map Layers:** Facility icons automatically sync with your selected checklist items, while unselected gates dim cleanly to keep the map uncluttered.
+- **3 Languages Supported:** Instant toggle between **Indonesian (`IND`)**, **English (`ENG`)**, and **Mandarin (`中文`)**.
+- **1-Tap Google Maps Navigation:** Launch turn-by-turn walking directions directly on mobile.
+
+## Disclaimer
+This project is an **independent, non-commercial public guide** (unofficial) created by **Iqbal Maulana Cipta (MerCator Company)**. Pedestrian street network data is sourced from OpenStreetMap contributors.
