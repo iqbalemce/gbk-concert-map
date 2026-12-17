@@ -17,8 +17,6 @@
       --ink-secondary: #475569;
       --ink-muted: #64748b;
       --navy: #1b365d;
-      --accent: #6d28d9;
-      --accent-soft: #f5f3ff;
       --amber: #b45309;
     }
 
@@ -49,7 +47,7 @@
 
     /* ================= SIDEBAR (DESKTOP) / BOTTOM SHEET (MOBILE) ================= */
     #sidebar {
-      width: 372px;
+      width: 374px;
       max-width: 100vw;
       height: 100%;
       background: var(--bg);
@@ -115,7 +113,6 @@
       cursor: pointer;
     }
 
-    /* Info Popover Box (Hidden until (i) tapped) */
     #info-drawer {
       display: none;
       padding: 10px 15px;
@@ -162,41 +159,67 @@
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
-    /* Step Labels */
+    .step-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
     .step-lbl {
       font-size: 11.5px;
       font-weight: 700;
       color: var(--ink-secondary);
-      margin-bottom: 6px;
       display: block;
     }
+    .step-hint {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
 
-    /* Step 1: Mode Selector Chips (Top, Immediate, Zero-Scroll) */
+    /* Step 1: Multi-Select Checklist Chips (Synced with Map Layers & Route Colors) */
     .mode-grid {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
       margin-bottom: 12px;
     }
-    .mode-btn {
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
+    .mode-chk {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 7px;
       border-radius: 7px;
       background: var(--surface);
-      border: 1px solid var(--border-strong);
-      color: var(--ink);
+      border: 1.5px solid var(--border);
       cursor: pointer;
-      transition: background 0.12s, color 0.12s, border-color 0.12s;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      user-select: none;
+      transition: all 0.12s;
     }
-    .mode-btn:hover { background: var(--surface-hover); }
-    .mode-btn.active {
-      background: var(--navy);
-      border-color: var(--navy);
-      color: #ffffff;
+    .mode-chk:hover { background: var(--surface-hover); }
+    .mode-chk input[type="checkbox"] {
+      display: none;
+    }
+    .mode-chk .m-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      opacity: 0.45;
+    }
+    .mode-chk.checked {
+      background: var(--bg);
+      color: var(--ink);
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .mode-chk.checked .m-dot {
+      opacity: 1;
     }
 
-    /* Step 2: Origin Row (Dropdown + GPS side by side) */
+    /* Step 2: Origin Row (Dropdown + GPS) */
     .origin-row {
       display: flex;
       gap: 7px;
@@ -251,35 +274,29 @@
       color: #991b1b;
     }
 
-    /* Primary Answer Card */
-    .answer-card {
+    /* Color-Coded Multi-Route Result Cards */
+    .route-card {
       background: var(--bg);
-      border: 1.5px solid var(--accent);
-      border-radius: 10px;
-      padding: 12px 13px;
-      margin-bottom: 9px;
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: 8px;
+      padding: 10px 11px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: background 0.12s, box-shadow 0.12s;
     }
-    .ans-gate-hint {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 2px 7px;
-      border-radius: 4px;
-      margin-bottom: 6px;
-    }
-    .ans-top {
+    .route-card:hover { background: var(--surface); }
+    .rc-head {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
     }
-    .ans-name {
-      font-size: 14.5px;
+    .rc-gate-tag {
+      font-size: 10.5px;
       font-weight: 700;
-      color: var(--ink);
-      line-height: 1.28;
+      color: var(--ink-secondary);
     }
     .mode-badge {
       font-size: 10px;
@@ -290,32 +307,38 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .ans-meta {
-      margin-top: 6px;
-      font-size: 12.5px;
+    .rc-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.28;
+    }
+    .rc-meta {
+      margin-top: 4px;
+      font-size: 12px;
       color: var(--ink-secondary);
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 9px;
     }
-    .ans-meta b { color: var(--ink); }
-    .ans-crowd { color: var(--amber); }
-    .ans-note {
-      margin-top: 5px;
-      font-size: 11px;
+    .rc-meta b { color: var(--ink); }
+    .rc-crowd { color: var(--amber); }
+    .rc-note {
+      margin-top: 4px;
+      font-size: 10.5px;
       color: var(--ink-muted);
     }
-    .ans-actions {
+    .rc-actions {
       display: flex;
-      gap: 8px;
-      margin-top: 10px;
+      gap: 7px;
+      margin-top: 8px;
     }
     .btn-action {
       flex: 1;
       text-align: center;
-      padding: 8px 10px;
-      border-radius: 7px;
-      font-size: 12.5px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 12px;
       font-weight: 600;
       text-decoration: none;
       cursor: pointer;
@@ -331,46 +354,17 @@
     }
     .btn-action.primary:hover { background: #152b4a; }
 
-    /* Compact Alternative Option Row */
-    .alt-card {
+    .empty-state {
+      padding: 18px 14px;
+      text-align: center;
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px dashed var(--border-strong);
       border-radius: 8px;
-      padding: 9px 11px;
-      cursor: pointer;
-      transition: border-color 0.15s;
-    }
-    .alt-card:hover { border-color: var(--border-strong); }
-    .alt-card.selected { border-color: var(--accent); background: var(--accent-soft); }
-    .alt-label {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--amber);
-      margin-bottom: 2px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .alt-name {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-    .alt-sub {
-      font-size: 11.5px;
-      color: var(--ink-secondary);
-      margin-top: 2px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .alt-sub a {
-      color: var(--navy);
-      font-weight: 600;
-      text-decoration: none;
+      font-size: 12px;
+      color: var(--ink-muted);
     }
 
-    /* Layer Checkboxes */
+    /* Layer Tab Checkboxes */
     .layer-section { margin-bottom: 12px; }
     .layer-section-title {
       font-size: 11px;
@@ -390,7 +384,7 @@
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      padding: 8px 11px;
+      padding: 9px 11px;
       border-bottom: 1px solid var(--border);
       cursor: pointer;
       font-size: 12.5px;
@@ -447,12 +441,12 @@
       font-size: 11.5px;
       color: var(--ink);
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
-      max-width: 340px;
+      max-width: 360px;
       pointer-events: none;
     }
     .map-pill b { color: var(--navy); }
 
-    /* GPS Button positioned right below Leaflet Layer Switcher (top-right) */
+    /* GPS Button neatly right below Basemap Layer Switcher (top-right) */
     .map-gps-fab {
       position: absolute;
       top: 64px;
@@ -471,6 +465,15 @@
       color: var(--navy);
     }
     .map-gps-fab:hover { background: var(--surface-hover); }
+
+    /* Subtle hover brightening for dimmed gates */
+    .gate-dimmed {
+      opacity: 0.34;
+      transition: opacity 0.18s ease;
+    }
+    .gate-dimmed:hover {
+      opacity: 0.95;
+    }
 
     /* Persistent Mobile Bottom Bar */
     #mobile-bottom-bar {
@@ -567,16 +570,19 @@
 
       <div class="tabs">
         <button class="tab-btn active" id="tab-routes-btn" onclick="switchTab('routes')">Cari Rute</button>
-        <button class="tab-btn" id="tab-layers-btn" onclick="switchTab('layers')">Layer Peta</button>
+        <button class="tab-btn" id="tab-layers-btn" onclick="switchTab('layers')">Opsi Peta</button>
       </div>
 
       <div class="panel-body">
-        <!-- TAB 1: SUPER SIMPLE 2-STEP ROUTE FINDER -->
+        <!-- TAB 1: MULTI-SELECT CHECKLIST + GATE + MULTI-ROUTE RESULTS -->
         <div id="pane-routes" class="tab-pane active">
-          <span class="step-lbl">1. Mau naik apa / cari apa?</span>
+          <div class="step-row-head">
+            <span class="step-lbl">1. Mau naik apa / cari apa?</span>
+            <span class="step-hint">Bisa pilih &gt;1</span>
+          </div>
           <div class="mode-grid" id="mode-grid"></div>
 
-          <span class="step-lbl">2. Keluar dari pintu mana?</span>
+          <span class="step-lbl" style="margin-bottom:6px;">2. Keluar dari pintu mana?</span>
           <div class="origin-row">
             <select id="gate-select" class="gate-select" onchange="onGateChange(this.value)"></select>
             <button id="btn-gps-top" class="btn-gps" onclick="locateUser()">
@@ -589,75 +595,37 @@
           <div id="result-area"></div>
         </div>
 
-        <!-- TAB 2: LAYER CHECKBOXES -->
+        <!-- TAB 2: EXTRA MAP OVERLAYS -->
         <div id="pane-layers" class="tab-pane">
           <div class="layer-section">
-            <div class="layer-section-title">Layer Utama</div>
+            <div class="layer-section-title">Tampilan Peta Tambahan</div>
             <div class="chk-list">
               <label class="chk-item">
-                <input type="checkbox" checked onchange="toggleLayer('gates', this.checked)" />
+                <input type="checkbox" checked onchange="toggleExtraLayer('gates', this.checked)" />
                 <div>
-                  <span class="swatch" style="background:#6d28d9;"></span><b>Pintu Keluar GBK (12)</b>
-                  <span class="chk-sub">Pintu 1–12. Ketuk pin pintu untuk mengubah titik asal.</span>
+                  <span class="swatch" style="background:#1b365d;"></span><b>Pintu Keluar GBK (12)</b>
+                  <span class="chk-sub">Pintu yang tidak dipilih otomatis dibuat transparan agar peta bersih.</span>
                 </div>
               </label>
               <label class="chk-item">
-                <input type="checkbox" checked onchange="toggleLayer('transit', this.checked)" />
+                <input type="checkbox" checked onchange="toggleExtraLayer('routes', this.checked)" />
                 <div>
-                  <span class="swatch" style="background:#2563eb;"></span><b>Transportasi Umum (16)</b>
-                  <span class="chk-sub">MRT, TransJakarta, KRL Commuter, dan LRT.</span>
+                  <span class="swatch" style="background:#2563eb;"></span><b>Garis Rute Berwarna</b>
+                  <span class="chk-sub">Warna garis otomatis mengikuti warna moda yang dicentang.</span>
                 </div>
               </label>
               <label class="chk-item">
-                <input type="checkbox" checked onchange="toggleLayer('routes', this.checked)" />
+                <input type="checkbox" onchange="toggleExtraLayer('isochrone', this.checked)" />
                 <div>
-                  <span class="swatch" style="background:#7c3aed;"></span><b>Jalur Rute Jalan Kaki</b>
-                  <span class="chk-sub">Rute utama (ungu) &amp; alternatif (putus-putus).</span>
+                  <span class="swatch" style="background:#7c3aed;"></span><b>Zona Waktu Jalan Kaki (Isochrone)</b>
+                  <span class="chk-sub">Jangkauan 5, 10, dan 15 menit jalan kaki dari kawasan GBK.</span>
                 </div>
               </label>
             </div>
           </div>
-
-          <div class="layer-section">
-            <div class="layer-section-title">Fasilitas Pendukung</div>
-            <div class="chk-list">
-              <label class="chk-item">
-                <input type="checkbox" id="chk-ojol" onchange="toggleLayer('ojol', this.checked)" />
-                <div>
-                  <span class="swatch" style="background:#16a34a;"></span><b>Titik Jemput Ojol / Taksi (5)</b>
-                  <span class="chk-sub">Estimasi luar ring macet (menunggu konfirmasi PPKGBK).</span>
-                </div>
-              </label>
-              <label class="chk-item">
-                <input type="checkbox" id="chk-mall" onchange="toggleLayer('mall', this.checked)" />
-                <div>
-                  <span class="swatch" style="background:#d97706;"></span><b>Mall &amp; Area Makan (8)</b>
-                  <span class="chk-sub">FX Sudirman, Spark, Plaza Senayan, Sency, SCBD.</span>
-                </div>
-              </label>
-              <label class="chk-item">
-                <input type="checkbox" id="chk-masjid" onchange="toggleLayer('masjid', this.checked)" />
-                <div>
-                  <span class="swatch" style="background:#0d9488;"></span><b>Masjid &amp; Musholla (7)</b>
-                  <span class="chk-sub">Masjid Al-Bina (dalam GBK) &amp; masjid sekitar.</span>
-                </div>
-              </label>
-              <label class="chk-item">
-                <input type="checkbox" id="chk-rs" onchange="toggleLayer('rs', this.checked)" />
-                <div>
-                  <span class="swatch" style="background:#dc2626;"></span><b>Rumah Sakit / IGD (5)</b>
-                  <span class="chk-sub">RSAL Mintohardjo, RS Jakarta, Siloam Semanggi, RSPP.</span>
-                </div>
-              </label>
-              <label class="chk-item">
-                <input type="checkbox" onchange="toggleLayer('isochrone', this.checked)" />
-                <div>
-                  <span class="swatch" style="background:#6d28d9;"></span><b>Zona Waktu Jalan Kaki</b>
-                  <span class="chk-sub">Jangkauan 5, 10, dan 15 menit jalan kaki dari GBK.</span>
-                </div>
-              </label>
-            </div>
-          </div>
+          <p style="font-size:11.5px; color:#64748b; line-height:1.45;">
+            <b>Tips:</b> Simbol fasilitas (MRT, TransJakarta, KRL, LRT, Ojol, Mall, Masjid, RS) di peta otomatis mengikuti apa saja yang kamu centang pada menu <b>Cari Rute</b> agar peta tidak penuh.
+          </p>
         </div>
       </div>
     </aside>
@@ -666,7 +634,6 @@
       <div class="map-pill" id="map-pill">Memuat peta...</div>
       <div id="map"></div>
 
-      <!-- GPS Button neatly positioned right below Basemap Layer Control (top-right) -->
       <button class="map-gps-fab" onclick="locateUser()" title="Deteksi Lokasi GPS Saya">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
       </button>
@@ -674,7 +641,7 @@
       <button id="mobile-bottom-bar" onclick="toggleSheet(true)">
         <div>
           <span class="mbb-title" id="mbb-title">Cari Rute Keluar GBK</span>
-          <span class="mbb-sub" id="mbb-sub">Ketuk untuk pilih moda, pintu &amp; layer</span>
+          <span class="mbb-sub" id="mbb-sub">Ketuk untuk pilih moda, pintu &amp; GPS</span>
         </div>
         <span class="mbb-cta">Buka Menu &and;</span>
       </button>
@@ -684,48 +651,23 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     let APP = null;
-    let selectedMode = "Terdekat";     // Terdekat | MRT | TransJakarta | KRL | LRT | Ojol | Mall | Masjid | RS
-    let selectedGateOption = "AUTO";   // "AUTO" (Cari Pintu Terbaik) or "G01".."G12"
-    let activeResultIndex = 0;         // 0 = primary, 1 = alternative
 
+    // 8 Distinct Modes with Dedicated Colors (Routes + Markers + Checklist Dots all match!)
     const MODES = [
-      { key: "Terdekat", label: "Terdekat" },
-      { key: "MRT", label: "MRT" },
-      { key: "TransJakarta", label: "TransJakarta" },
-      { key: "KRL", label: "KRL" },
-      { key: "LRT", label: "LRT" },
-      { key: "Pick-Up Ojol", label: "Ojol" },
-      { key: "Mall", label: "Mall" },
-      { key: "Masjid", label: "Masjid" },
-      { key: "Rumah Sakit", label: "RS" }
+      { key: "MRT",          label: "MRT",    short: "MRT",  color: "#2563eb" },
+      { key: "TransJakarta", label: "TJ",     short: "TJ",   color: "#dc2626" },
+      { key: "KRL",          label: "KRL",    short: "KRL",  color: "#ea580c" },
+      { key: "LRT",          label: "LRT",    short: "LRT",  color: "#7c3aed" },
+      { key: "Pick-Up Ojol", label: "Ojol",   short: "OJOL", color: "#16a34a" },
+      { key: "Mall",         label: "Mall",   short: "MALL", color: "#ca8a04" },
+      { key: "Masjid",       label: "Masjid", short: "MSJ",  color: "#0d9488" },
+      { key: "Rumah Sakit",  label: "RS",     short: "RS",   color: "#be123c" }
     ];
+    const MODE_MAP = Object.fromEntries(MODES.map(m => [m.key, m]));
 
-    const MODE_COLORS = {
-      "MRT": "#2563eb",
-      "TransJakarta": "#dc2626",
-      "KRL": "#d97706",
-      "LRT": "#6d28d9",
-      "Pick-Up Ojol": "#16a34a",
-      "Mall": "#b45309",
-      "Masjid": "#0d9488",
-      "Musholla": "#0d9488",
-      "Rumah Sakit": "#dc2626"
-    };
-
-    const CAT_KEY = {
-      "Transportasi Umum": "transit",
-      "Zona Ojol": "ojol",
-      "Mall & Kuliner": "mall",
-      "Masjid & Musholla": "masjid",
-      "Faskes & RS": "rs"
-    };
-
-    const MODE_TO_LAYER_CHK = {
-      "Pick-Up Ojol": ["ojol", "chk-ojol"],
-      "Mall": ["mall", "chk-mall"],
-      "Masjid": ["masjid", "chk-masjid"],
-      "Rumah Sakit": ["rs", "chk-rs"]
-    };
+    // Default checked modes: MRT (clean single start, user can check TJ/KRL/etc. for multi-route!)
+    const selectedModes = new Set(["MRT"]);
+    let selectedGateOption = "AUTO"; // "AUTO" or "G01".."G12"
 
     const map = L.map("map", { zoomControl: true }).setView([-6.2188, 106.8035], 15);
 
@@ -749,47 +691,39 @@
       "Mode Gelap": darkBase
     }, null, { position: "topright" }).addTo(map);
 
-    const layers = {
+    // Separate LayerGroup per mode so Rule 2 (Map markers strictly synced with checklist!) works 100%
+    const modeLayers = {};
+    MODES.forEach(m => { modeLayers[m.key] = L.layerGroup(); });
+
+    const extraLayers = {
       isochrone: L.layerGroup(),
       routes: L.layerGroup().addTo(map),
       gates: L.layerGroup().addTo(map),
-      transit: L.layerGroup().addTo(map),
-      ojol: L.layerGroup(),
-      mall: L.layerGroup(),
-      masjid: L.layerGroup(),
-      rs: L.layerGroup(),
       gps: L.layerGroup().addTo(map)
     };
 
     const gateMarkers = {};
     const facById = {};
     const gateById = {};
+    const routeLinesByMode = {};
 
-    function toggleInfo() {
-      document.getElementById("info-drawer").classList.toggle("open");
-    }
-
-    function toggleSheet(open) {
-      document.getElementById("sidebar").classList.toggle("collapsed", !open);
-    }
-
+    function toggleInfo() { document.getElementById("info-drawer").classList.toggle("open"); }
+    function toggleSheet(open) { document.getElementById("sidebar").classList.toggle("collapsed", !open); }
     function switchTab(name) {
       document.getElementById("tab-routes-btn").classList.toggle("active", name === "routes");
       document.getElementById("tab-layers-btn").classList.toggle("active", name === "layers");
       document.getElementById("pane-routes").classList.toggle("active", name === "routes");
       document.getElementById("pane-layers").classList.toggle("active", name === "layers");
     }
-
-    function toggleLayer(key, visible) {
-      if (visible) map.addLayer(layers[key]);
-      else map.removeLayer(layers[key]);
+    function toggleExtraLayer(key, visible) {
+      if (visible) map.addLayer(extraLayers[key]);
+      else map.removeLayer(extraLayers[key]);
     }
 
     function haversineMeters(lat1, lon1, lat2, lon2) {
       const R = 6371000;
       const toRad = d => d * Math.PI / 180;
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
+      const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
       const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
       return 2 * R * Math.asin(Math.sqrt(a));
     }
@@ -798,216 +732,216 @@
       return `https://www.google.com/maps/dir/?api=1&origin=${g.lat},${g.lon}&destination=${f.lat},${f.lon}&travelmode=walking`;
     }
 
-    function makeGateIcon(gid, isActive) {
+    function normalizeModeKey(subcat) {
+      if (subcat === "Musholla") return "Masjid";
+      return subcat;
+    }
+
+    // Rule 1: Active gate(s) are 100% opaque & prominent; all other gates are dimmed (transparent)
+    function makeGateIcon(gid, isActive, hasAnyActive) {
       const num = gid.replace("G0", "P").replace("G", "P");
-      const bg = isActive ? "#6d28d9" : "#1b365d";
-      const size = isActive ? 30 : 24;
-      const border = isActive ? "3px solid #ffffff" : "2px solid #ffffff";
+      const bg = isActive ? "#1b365d" : "#475569";
+      const size = isActive ? 29 : 22;
+      const border = isActive ? "3px solid #ffffff" : "1.5px solid #ffffff";
+      const cls = (!isActive && hasAnyActive) ? "gate-dimmed" : "";
       return L.divIcon({
         className: "custom-gate",
-        html: `<div style="background:${bg};color:#fff;font-weight:700;font-size:${isActive ? 11.5 : 10}px;width:${size}px;height:${size}px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:${border};box-shadow:0 2px 6px rgba(15,23,42,0.4);transform:translate(-50%,-50%);">${num}</div>`,
+        html: `<div class="${cls}" style="background:${bg};color:#fff;font-weight:700;font-size:${isActive ? 11 : 9.5}px;width:${size}px;height:${size}px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:${border};box-shadow:0 2px 6px rgba(15,23,42,0.35);transform:translate(-50%,-50%);">${num}</div>`,
         iconSize: [0, 0]
       });
     }
 
     function makeFacIcon(f) {
-      const col = MODE_COLORS[f.subcategory] || "#475569";
-      const shortMap = {
-        "MRT": "MRT", "TransJakarta": "TJ", "KRL": "KRL", "LRT": "LRT",
-        "Pick-Up Ojol": "OJOL", "Mall": "MALL", "Masjid": "MSJ", "Musholla": "MSJ", "Rumah Sakit": "RS"
-      };
-      const lbl = shortMap[f.subcategory] || "POI";
+      const mk = normalizeModeKey(f.subcategory);
+      const mInfo = MODE_MAP[mk] || { short: "POI", color: "#475569" };
       return L.divIcon({
         className: "custom-fac",
-        html: `<div style="display:inline-block;width:max-content;background:${col};color:#fff;font-weight:700;font-size:9.5px;padding:2px 6px;border-radius:5px;border:1.5px solid #fff;box-shadow:0 1px 5px rgba(15,23,42,0.35);white-space:nowrap;transform:translate(-50%,-50%);">${lbl}</div>`,
+        html: `<div style="display:inline-block;width:max-content;background:${mInfo.color};color:#fff;font-weight:700;font-size:9.5px;padding:2px 6px;border-radius:5px;border:1.5px solid #fff;box-shadow:0 1px 5px rgba(15,23,42,0.35);white-space:nowrap;transform:translate(-50%,-50%);">${mInfo.short}</div>`,
         iconSize: [0, 0]
       });
     }
 
-    function renderModeButtons() {
-      document.getElementById("mode-grid").innerHTML = MODES.map(m =>
-        `<button class="mode-btn ${selectedMode === m.key ? 'active' : ''}" onclick="onModeSelect('${m.key}')">${m.label}</button>`
-      ).join("");
+    function renderModeChecklist() {
+      document.getElementById("mode-grid").innerHTML = MODES.map(m => {
+        const isChk = selectedModes.has(m.key);
+        const borderStyle = isChk ? `border-color:${m.color};` : "";
+        return `
+          <label class="mode-chk ${isChk ? 'checked' : ''}" style="${borderStyle}">
+            <input type="checkbox" ${isChk ? 'checked' : ''} onchange="toggleMode('${m.key}', this.checked)" />
+            <span class="m-dot" style="background:${m.color};"></span>
+            <span>${m.label}</span>
+          </label>
+        `;
+      }).join("");
     }
 
-    function onModeSelect(modeKey) {
-      selectedMode = modeKey;
-      activeResultIndex = 0;
-
-      // Auto-turn on the supporting layer if user taps Ojol/Mall/Masjid/RS
-      if (MODE_TO_LAYER_CHK[modeKey]) {
-        const [lk, chkId] = MODE_TO_LAYER_CHK[modeKey];
-        if (!map.hasLayer(layers[lk])) {
-          map.addLayer(layers[lk]);
-          const el = document.getElementById(chkId);
-          if (el) el.checked = true;
-        }
-      }
-
-      renderModeButtons();
-      updateRecommendation(true);
+    function toggleMode(modeKey, checked) {
+      if (checked) selectedModes.add(modeKey);
+      else selectedModes.delete(modeKey);
+      renderModeChecklist();
+      updateAll(true);
     }
 
     function onGateChange(val) {
       selectedGateOption = val;
-      activeResultIndex = 0;
       document.getElementById("gate-select").value = val;
-      updateRecommendation(true);
+      updateAll(true);
     }
 
-    function matchesMode(route, modeKey) {
-      if (modeKey === "Terdekat") return route.category === "Transportasi Umum";
-      if (modeKey === "Masjid") return route.subcategory === "Masjid" || route.subcategory === "Musholla";
-      return route.subcategory === modeKey;
-    }
-
-    // Core Smart Engine: works for both "AUTO (Cari Pintu Terbaik)" and any specific Gate
-    function computeBestPairs() {
-      const candidates = [];
+    function computeBestForMode(modeKey) {
       const gateList = selectedGateOption === "AUTO" ? APP.gates : [gateById[selectedGateOption]];
-
+      let best = null;
       gateList.forEach(g => {
         const info = APP.routes_by_gate[g.id];
         if (!info) return;
         info.routes.forEach(r => {
-          if (matchesMode(r, selectedMode)) {
-            candidates.push({ gate: g, route: r });
+          if (normalizeModeKey(r.subcategory) === modeKey) {
+            if (!best || r.dist_m < best.route.dist_m) {
+              best = { modeKey, gate: g, route: r };
+            }
           }
         });
       });
-
-      candidates.sort((a, b) => a.route.dist_m - b.route.dist_m);
-      if (!candidates.length) return [];
-
-      const primary = candidates[0];
-      let alt = null;
-
-      if (selectedMode === "Terdekat") {
-        // Alternative: prefer a different transport mode from the same gate (or overall)
-        alt = candidates.find(c => c.route.subcategory !== primary.route.subcategory) || candidates[1];
-      } else {
-        // Alternative: different facility (or different gate if only 1 facility)
-        alt = candidates.find(c => c.route.fac_id !== primary.route.fac_id) || candidates[1];
-      }
-
-      return alt ? [primary, alt] : [primary];
+      return best;
     }
 
-    function pickResult(idx, closeSheetOnMobile = false) {
-      activeResultIndex = idx;
-      updateRecommendation(true);
+    function zoomToModeRoute(modeKey, closeSheetOnMobile = false) {
+      const line = routeLinesByMode[modeKey];
+      if (line) {
+        map.fitBounds(line.getBounds(), { padding: [60, 60], maxZoom: 17 });
+      }
       if (closeSheetOnMobile && window.innerWidth <= 768) {
         toggleSheet(false);
       }
     }
 
-    function updateRecommendation(zoomTo = true) {
-      const pairs = computeBestPairs();
-      if (!pairs.length) return;
-
-      const primary = pairs[0];
-      const alt = pairs[1] || null;
-      const active = pairs[activeResultIndex] || primary;
-
-      // Highlight active gate pin
-      APP.gates.forEach(g => {
-        gateMarkers[g.id].setIcon(makeGateIcon(g.id, g.id === active.gate.id));
+    function updateAll(fitMap = true) {
+      // Rule 2: Sync facility marker layers strictly with checked modes
+      MODES.forEach(m => {
+        if (selectedModes.has(m.key)) {
+          if (!map.hasLayer(modeLayers[m.key])) map.addLayer(modeLayers[m.key]);
+        } else {
+          if (map.hasLayer(modeLayers[m.key])) map.removeLayer(modeLayers[m.key]);
+        }
       });
 
-      // Draw routes on map
-      layers.routes.clearLayers();
+      // Compute best route per checked mode
+      const results = [];
+      MODES.forEach(m => {
+        if (selectedModes.has(m.key)) {
+          const res = computeBestForMode(m.key);
+          if (res) results.push(res);
+        }
+      });
 
-      if (alt) {
-        const other = active === primary ? alt : primary;
-        L.polyline(other.route.latlngs, {
-          color: "#d97706",
-          weight: 3.5,
-          opacity: 0.78,
-          dashArray: "6, 6"
-        }).bindTooltip(`Alternatif: ${other.route.name} (${Math.round(other.route.dist_m)} m)`, { sticky: true }).addTo(layers.routes);
+      // Rule 1: Highlight active gate(s) & make all unselected gates transparent
+      const activeGateIds = new Set();
+      if (selectedGateOption !== "AUTO") {
+        activeGateIds.add(selectedGateOption);
+      } else {
+        results.forEach(r => activeGateIds.add(r.gate.id));
+      }
+      const hasAnyActive = activeGateIds.size > 0;
+
+      APP.gates.forEach(g => {
+        const isAct = activeGateIds.has(g.id);
+        gateMarkers[g.id].setIcon(makeGateIcon(g.id, isAct, hasAnyActive));
+        gateMarkers[g.id].setZIndexOffset(isAct ? 600 : 100);
+      });
+
+      // Rule 3: Draw color-coded route polylines for EVERY checked mode
+      extraLayers.routes.clearLayers();
+      Object.keys(routeLinesByMode).forEach(k => delete routeLinesByMode[k]);
+
+      const allBounds = [];
+      results.forEach(res => {
+        const mInfo = MODE_MAP[res.modeKey];
+        const col = mInfo.color;
+        const gShort = res.gate.name.split(" (")[0];
+
+        // Crisp white casing under colored route
+        L.polyline(res.route.latlngs, {
+          color: "#ffffff",
+          weight: 7,
+          opacity: 0.9
+        }).addTo(extraLayers.routes);
+
+        // Colored route matching transport/facility color
+        const line = L.polyline(res.route.latlngs, {
+          color: col,
+          weight: 4.5,
+          opacity: 0.98
+        }).bindTooltip(
+          `<b>${mInfo.label}:</b> ${gShort} &rarr; ${res.route.name} (${Math.round(res.route.dist_m)} m)`,
+          { sticky: true }
+        ).addTo(extraLayers.routes);
+
+        routeLinesByMode[res.modeKey] = line;
+        allBounds.push(line.getBounds());
+      });
+
+      // Fit map to all active routes
+      if (fitMap && allBounds.length > 0) {
+        let combined = allBounds[0];
+        for (let i = 1; i < allBounds.length; i++) combined = combined.extend(allBounds[i]);
+        map.fitBounds(combined, { padding: [58, 58], maxZoom: 17 });
       }
 
-      L.polyline(active.route.latlngs, {
-        color: "#ffffff",
-        weight: 7,
-        opacity: 0.85
-      }).addTo(layers.routes);
-
-      const mainLine = L.polyline(active.route.latlngs, {
-        color: "#6d28d9",
-        weight: 4.5,
-        opacity: 1
-      }).bindTooltip(`${active.route.name}: ${Math.round(active.route.dist_m)} m`, { sticky: true }).addTo(layers.routes);
-
-      const gShort = active.gate.name.split(" (")[0];
-      const fActive = facById[active.route.fac_id];
-
-      // Update map pill & mobile bottom bar
-      document.getElementById("map-pill").innerHTML =
-        `<b>${gShort}</b> &rarr; ${active.route.name} (<b>${Math.round(active.route.dist_m)} m</b>)`;
-      document.getElementById("mbb-title").textContent = `${gShort} → ${active.route.name}`;
-      document.getElementById("mbb-sub").textContent = `${Math.round(active.route.dist_m)} m • ${active.route.time_norm_min} mnt (padat ${active.route.time_crowd_min} mnt)`;
-
-      if (zoomTo) {
-        map.fitBounds(mainLine.getBounds(), { padding: [58, 58], maxZoom: 17 });
+      // Render cards & summary pills
+      const resDiv = document.getElementById("result-area");
+      if (results.length === 0) {
+        resDiv.innerHTML = `<div class="empty-state">Centang minimal 1 transportasi atau fasilitas di atas untuk melihat rute di peta.</div>`;
+        document.getElementById("map-pill").textContent = "Pilih transportasi / fasilitas di menu";
+        document.getElementById("mbb-title").textContent = "Belum ada moda dipilih";
+        document.getElementById("mbb-sub").textContent = "Ketuk untuk memilih MRT, TJ, KRL, dll.";
+        return;
       }
 
-      // Render super-clean 1-screen result area
-      const col = MODE_COLORS[active.route.subcategory] || "#475569";
       const isAuto = selectedGateOption === "AUTO";
-      const gateHintHtml = isAuto
-        ? `<div class="ans-gate-hint">Saran Keluar: ${gShort}</div>`
-        : `<div class="ans-gate-hint">Dari ${gShort}</div>`;
+      resDiv.innerHTML = results.map(res => {
+        const mInfo = MODE_MAP[res.modeKey];
+        const gShort = res.gate.name.split(" (")[0];
+        const f = facById[res.route.fac_id];
+        const gateLbl = isAuto ? `Saran Keluar: ${gShort}` : `Dari ${gShort}`;
+        const ojolNote = f.category === "Zona Ojol"
+          ? `<div class="rc-note">*Estimasi luar ring macet (menunggu konfirmasi PPKGBK).</div>`
+          : "";
 
-      const ojolNote = fActive.category === "Zona Ojol"
-        ? `<div class="ans-note">*Estimasi titik jemput luar macet (menunggu konfirmasi PPKGBK).</div>`
-        : "";
-
-      let html = `
-        <div class="answer-card">
-          ${gateHintHtml}
-          <div class="ans-top">
-            <div class="ans-name">${active.route.name}</div>
-            <span class="mode-badge" style="background:${col}">${active.route.subcategory}</span>
-          </div>
-          <div class="ans-meta">
-            <span><b>${Math.round(active.route.dist_m)} m</b></span>
-            <span>Normal: <b>${active.route.time_norm_min} mnt</b></span>
-            <span class="ans-crowd">Padat: <b>${active.route.time_crowd_min} mnt</b></span>
-          </div>
-          ${ojolNote}
-          <div class="ans-actions">
-            <button class="btn-action" onclick="pickResult(${activeResultIndex}, true)">Lihat di Peta</button>
-            <a class="btn-action primary" href="${gmapsWalkUrl(active.gate, fActive)}" target="_blank">Google Maps &nearr;</a>
-          </div>
-        </div>
-      `;
-
-      if (alt) {
-        const altIdx = activeResultIndex === 0 ? 1 : 0;
-        const altPair = pairs[altIdx];
-        const altGateShort = altPair.gate.name.split(" (")[0];
-        const fAlt = facById[altPair.route.fac_id];
-        const altTitle = isAuto && altPair.gate.id !== active.gate.id
-          ? `${altPair.route.name} (via ${altGateShort})`
-          : altPair.route.name;
-
-        html += `
-          <div class="alt-card" onclick="pickResult(${altIdx}, false)">
-            <div class="alt-label">
-              <span>Alternatif Lain</span>
-              <span>${altPair.route.subcategory}</span>
+        return `
+          <div class="route-card" style="border-left-color:${mInfo.color};" onclick="zoomToModeRoute('${res.modeKey}', false)">
+            <div class="rc-head">
+              <span class="rc-gate-tag">${gateLbl}</span>
+              <span class="mode-badge" style="background:${mInfo.color};">${res.route.subcategory}</span>
             </div>
-            <div class="alt-name">${altTitle}</div>
-            <div class="alt-sub">
-              <span><b>${Math.round(altPair.route.dist_m)} m</b> &bull; ${altPair.route.time_norm_min}–${altPair.route.time_crowd_min} mnt</span>
-              <a href="${gmapsWalkUrl(altPair.gate, fAlt)}" target="_blank" onclick="event.stopPropagation()">Maps &nearr;</a>
+            <div class="rc-name">${res.route.name}</div>
+            <div class="rc-meta">
+              <span><b>${Math.round(res.route.dist_m)} m</b></span>
+              <span>Normal: <b>${res.route.time_norm_min} mnt</b></span>
+              <span class="rc-crowd">Padat: <b>${res.route.time_crowd_min} mnt</b></span>
+            </div>
+            ${ojolNote}
+            <div class="rc-actions">
+              <button class="btn-action" onclick="event.stopPropagation(); zoomToModeRoute('${res.modeKey}', true)">Lihat di Peta</button>
+              <a class="btn-action primary" href="${gmapsWalkUrl(res.gate, f)}" target="_blank" onclick="event.stopPropagation()">Google Maps &nearr;</a>
             </div>
           </div>
         `;
-      }
+      }).join("");
 
-      document.getElementById("result-area").innerHTML = html;
+      // Update top pill & mobile bottom bar
+      if (results.length === 1) {
+        const r0 = results[0];
+        const g0 = r0.gate.name.split(" (")[0];
+        document.getElementById("map-pill").innerHTML = `<b>${g0}</b> &rarr; ${r0.route.name} (<b>${Math.round(r0.route.dist_m)} m</b>)`;
+        document.getElementById("mbb-title").textContent = `${g0} → ${r0.route.name}`;
+        document.getElementById("mbb-sub").textContent = `${Math.round(r0.route.dist_m)} m • ${r0.route.time_norm_min}–${r0.route.time_crowd_min} mnt`;
+      } else {
+        const labels = results.map(r => MODE_MAP[r.modeKey].label).join(" + ");
+        const originLbl = isAuto ? "Pintu Terbaik" : gateById[selectedGateOption].name.split(" (")[0];
+        document.getElementById("map-pill").innerHTML = `<b>${results.length} Rute Aktif:</b> ${labels} (${originLbl})`;
+        document.getElementById("mbb-title").textContent = `${results.length} Rute Aktif: ${labels}`;
+        document.getElementById("mbb-sub").textContent = `Dari ${originLbl} • Ketuk untuk detail`;
+      }
     }
 
     // ================= GPS LOCATION =================
@@ -1032,21 +966,14 @@
           btn.classList.remove("locating");
           const { latitude: uLat, longitude: uLon, accuracy } = pos.coords;
 
-          layers.gps.clearLayers();
+          extraLayers.gps.clearLayers();
           L.circle([uLat, uLon], {
             radius: Math.min(accuracy || 30, 150),
-            color: "#2563eb",
-            weight: 1,
-            fillColor: "#3b82f6",
-            fillOpacity: 0.16
-          }).addTo(layers.gps);
+            color: "#2563eb", weight: 1, fillColor: "#3b82f6", fillOpacity: 0.16
+          }).addTo(extraLayers.gps);
           L.circleMarker([uLat, uLon], {
-            radius: 7,
-            color: "#ffffff",
-            weight: 2.5,
-            fillColor: "#2563eb",
-            fillOpacity: 1
-          }).bindPopup("<b>Posisi Anda</b>").addTo(layers.gps);
+            radius: 7, color: "#ffffff", weight: 2.5, fillColor: "#2563eb", fillOpacity: 1
+          }).bindPopup("<b>Posisi Anda</b>").addTo(extraLayers.gps);
 
           let nearest = null;
           let minDist = Infinity;
@@ -1062,7 +989,7 @@
               banner.innerHTML = `Lokasi terdeteksi: terdekat ke <b>${gShort}</b> (&plusmn;${distText}).`;
               L.polyline([[uLat, uLon], [nearest.lat, nearest.lon]], {
                 color: "#2563eb", weight: 2.5, dashArray: "4, 6", opacity: 0.85
-              }).addTo(layers.gps);
+              }).addTo(extraLayers.gps);
             } else {
               banner.innerHTML = `Jarak Anda <b>${distText}</b> dari GBK. Menampilkan pintu terdekat arah Anda: <b>${gShort}</b>.`;
             }
@@ -1099,24 +1026,26 @@
           opt.textContent = g.name;
           sel.appendChild(opt);
 
-          const m = L.marker([g.lat, g.lon], { icon: makeGateIcon(g.id, false), zIndexOffset: 500 });
+          const m = L.marker([g.lat, g.lon], { icon: makeGateIcon(g.id, false, false), zIndexOffset: 100 });
           m.bindPopup(`
             <div class="pop-title">${g.name}</div>
             <div class="pop-meta">${g.notes}</div>
             <button class="pop-btn" onclick="onGateChange('${g.id}')">Pilih Pintu Ini</button>
           `);
           m.on("click", () => onGateChange(g.id));
-          m.addTo(layers.gates);
+          m.addTo(extraLayers.gates);
           gateMarkers[g.id] = m;
         });
 
         APP.facilities.forEach(f => {
           facById[f.id] = f;
-          const lk = CAT_KEY[f.category];
-          if (!lk) return;
+          const mk = normalizeModeKey(f.subcategory);
+          if (!modeLayers[mk]) return;
           const m = L.marker([f.lat, f.lon], { icon: makeFacIcon(f) });
           m.bindPopup(() => {
-            const activeGate = selectedGateOption === "AUTO" ? computeBestPairs()[0].gate : gateById[selectedGateOption];
+            const g = selectedGateOption === "AUTO"
+              ? (computeBestForMode(mk)?.gate || APP.gates[0])
+              : gateById[selectedGateOption];
             return `
               <div class="pop-title">${f.name}</div>
               <div class="pop-meta">
@@ -1124,10 +1053,10 @@
                 ${f.notes}
                 ${f.category === 'Zona Ojol' ? '<br/><span style="color:#b45309;">*Estimasi, menunggu konfirmasi PPKGBK</span>' : ''}
               </div>
-              <a class="pop-btn" href="${gmapsWalkUrl(activeGate, f)}" target="_blank">Google Maps &nearr;</a>
+              <a class="pop-btn" href="${gmapsWalkUrl(g, f)}" target="_blank">Google Maps &nearr;</a>
             `;
           });
-          m.addTo(layers[lk]);
+          m.addTo(modeLayers[mk]);
         });
 
         APP.isochrones.forEach(iso => {
@@ -1138,11 +1067,11 @@
               fillColor: iso.color,
               fillOpacity: iso.minutes === 5 ? 0.20 : (iso.minutes === 10 ? 0.12 : 0.07)
             }
-          }).bindTooltip(iso.label, { sticky: true }).addTo(layers.isochrone);
+          }).bindTooltip(iso.label, { sticky: true }).addTo(extraLayers.isochrone);
         });
 
-        renderModeButtons();
-        updateRecommendation(true);
+        renderModeChecklist();
+        updateAll(true);
       })
       .catch(err => {
         document.getElementById("map-pill").textContent = "Gagal memuat data: " + err;
