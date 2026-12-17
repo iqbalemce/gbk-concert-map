@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Peta Akses Keluar GBK — Konser BTS 26–28 Des 2026</title>
-  <meta name="description" content="Peta panduan rute jalan kaki terdekat dari 12 Pintu Keluar GBK ke MRT, TransJakarta, KRL, LRT, titik ojol, mall, masjid, dan rumah sakit." />
+  <meta name="description" content="Peta panduan rute jalan kaki terdekat dari Pintu Keluar GBK ke MRT, TransJakarta, KRL, LRT, titik ojol, mall, masjid, dan rumah sakit." />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
@@ -20,7 +20,6 @@
       --accent: #6d28d9;
       --accent-soft: #f5f3ff;
       --amber: #b45309;
-      --amber-bg: #fffbeb;
     }
 
     * {
@@ -48,9 +47,9 @@
       position: relative;
     }
 
-    /* ================= SIDEBAR (DESKTOP) / SHEET (MOBILE) ================= */
+    /* ================= SIDEBAR (DESKTOP) / BOTTOM SHEET (MOBILE) ================= */
     #sidebar {
-      width: 376px;
+      width: 372px;
       max-width: 100vw;
       height: 100%;
       background: var(--bg);
@@ -63,92 +62,181 @@
     }
 
     .app-header {
-      padding: 14px 16px 12px 16px;
+      padding: 12px 15px 10px 15px;
       background: var(--bg);
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-shrink: 0;
     }
     .brand-title {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       color: var(--navy);
-      letter-spacing: -0.2px;
-      line-height: 1.25;
+      line-height: 1.2;
     }
     .brand-sub {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--ink-muted);
       margin-top: 2px;
     }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-info {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-info:hover { background: var(--surface-hover); color: var(--navy); }
     .btn-close-sheet {
       display: none;
       background: var(--surface);
       border: 1px solid var(--border-strong);
       color: var(--ink);
-      padding: 6px 11px;
+      padding: 5px 10px;
       border-radius: 6px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      flex-shrink: 0;
     }
 
-    /* Gate Selector + GPS Bar */
-    .origin-bar {
-      padding: 12px 16px;
-      background: var(--surface);
+    /* Info Popover Box (Hidden until (i) tapped) */
+    #info-drawer {
+      display: none;
+      padding: 10px 15px;
+      background: #f8fafc;
       border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      line-height: 1.45;
       flex-shrink: 0;
     }
-    .origin-label-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-    .origin-label-row label {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--ink-secondary);
-    }
-    .btn-gps {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: var(--bg);
-      color: var(--navy);
-      border: 1px solid var(--border-strong);
-      padding: 4px 9px;
-      border-radius: 6px;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .btn-gps:hover { background: #e2e8f0; }
-    .btn-gps.locating { opacity: 0.65; pointer-events: none; }
+    #info-drawer.open { display: block; }
+    #info-drawer b { color: var(--ink); }
 
+    /* Tabs */
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 9px 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      color: var(--navy);
+      border-bottom-color: var(--navy);
+    }
+
+    /* Panel Body */
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 15px 16px 15px;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Step Labels */
+    .step-lbl {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* Step 1: Mode Selector Chips (Top, Immediate, Zero-Scroll) */
+    .mode-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .mode-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .mode-btn:hover { background: var(--surface-hover); }
+    .mode-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    /* Step 2: Origin Row (Dropdown + GPS side by side) */
+    .origin-row {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
     .gate-select {
-      width: 100%;
-      padding: 9px 10px;
+      flex: 1;
+      min-width: 0;
+      padding: 8px 9px;
       border-radius: 7px;
       background: var(--bg);
       color: var(--ink);
       border: 1px solid var(--border-strong);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       outline: none;
       cursor: pointer;
     }
     .gate-select:focus { border-color: var(--navy); }
+    .btn-gps {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 11px;
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--navy);
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-gps:hover { background: #e2e8f0; }
+    .btn-gps.locating { opacity: 0.6; pointer-events: none; }
 
     .gps-banner {
       display: none;
-      margin-top: 7px;
+      margin-bottom: 10px;
       padding: 6px 9px;
       border-radius: 6px;
       font-size: 11.5px;
@@ -163,105 +251,71 @@
       color: #991b1b;
     }
 
-    /* Tabs */
-    .tabs {
-      display: flex;
-      border-bottom: 1px solid var(--border);
+    /* Primary Answer Card */
+    .answer-card {
       background: var(--bg);
-      flex-shrink: 0;
-    }
-    .tab-btn {
-      flex: 1;
-      padding: 10px 8px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--ink-muted);
-      background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      color: var(--navy);
-      border-bottom-color: var(--navy);
-    }
-
-    /* Scrollable Body */
-    .panel-body {
-      flex: 1;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 12px 16px;
-    }
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
-
-    /* Route Cards (Clean Editorial / Transit Style) */
-    .route-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 11px 12px;
+      border: 1.5px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 13px;
       margin-bottom: 9px;
-      cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
     }
-    .route-card:hover { background: var(--surface); border-color: var(--border-strong); }
-    .route-card.active-route {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-    .rc-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 4px;
-    }
-    .rc-rank {
+    .ans-gate-hint {
+      display: inline-block;
       font-size: 11px;
       font-weight: 700;
       color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-bottom: 6px;
     }
-    .rc-rank.planb { color: var(--amber); }
-
+    .ans-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .ans-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.28;
+    }
     .mode-badge {
       font-size: 10px;
       font-weight: 700;
       padding: 2px 6px;
       border-radius: 4px;
       color: #ffffff;
-      letter-spacing: 0.2px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
-
-    .rc-name {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--ink);
-      line-height: 1.3;
-    }
-    .rc-meta {
-      margin-top: 5px;
-      font-size: 12px;
+    .ans-meta {
+      margin-top: 6px;
+      font-size: 12.5px;
       color: var(--ink-secondary);
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
     }
-    .rc-meta b { color: var(--ink); }
-    .rc-crowd { color: var(--amber); }
-
-    .rc-actions {
+    .ans-meta b { color: var(--ink); }
+    .ans-crowd { color: var(--amber); }
+    .ans-note {
+      margin-top: 5px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .ans-actions {
       display: flex;
       gap: 8px;
-      margin-top: 9px;
+      margin-top: 10px;
     }
     .btn-action {
       flex: 1;
       text-align: center;
-      padding: 6px 8px;
-      border-radius: 6px;
-      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 12.5px;
       font-weight: 600;
       text-decoration: none;
       cursor: pointer;
@@ -277,77 +331,47 @@
     }
     .btn-action.primary:hover { background: #152b4a; }
 
-    /* Filter Bar */
-    .sec-head {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--ink-secondary);
-      margin: 14px 0 7px 0;
-    }
-    .chip-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-bottom: 10px;
-    }
-    .chip {
-      padding: 4px 9px;
-      font-size: 11.5px;
-      font-weight: 600;
-      border-radius: 6px;
+    /* Compact Alternative Option Row */
+    .alt-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      color: var(--ink-secondary);
+      border-radius: 8px;
+      padding: 9px 11px;
       cursor: pointer;
+      transition: border-color 0.15s;
     }
-    .chip.active {
-      background: var(--navy);
-      border-color: var(--navy);
-      color: #ffffff;
-    }
-
-    /* Compact Facility List */
-    .fac-row {
-      padding: 9px 10px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      margin-bottom: 6px;
-      background: var(--bg);
-      cursor: pointer;
-    }
-    .fac-row:hover { background: var(--surface); }
-    .fac-row.active-route { border-color: var(--accent); background: var(--accent-soft); }
-    .fac-row-top {
+    .alt-card:hover { border-color: var(--border-strong); }
+    .alt-card.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .alt-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--amber);
+      margin-bottom: 2px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
     }
-    .fac-row-name {
+    .alt-name {
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--ink);
-      margin-top: 3px;
     }
-    .fac-row-bot {
+    .alt-sub {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11.5px;
-      color: var(--ink-muted);
-      margin-top: 3px;
     }
-    .fac-row-bot a {
+    .alt-sub a {
       color: var(--navy);
       font-weight: 600;
       text-decoration: none;
     }
-    .fac-row-bot a:hover { text-decoration: underline; }
 
-    /* Layer Checkbox List */
-    .layer-section {
-      margin-bottom: 14px;
-    }
+    /* Layer Checkboxes */
+    .layer-section { margin-bottom: 12px; }
     .layer-section-title {
       font-size: 11px;
       font-weight: 700;
@@ -366,7 +390,7 @@
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      padding: 9px 11px;
+      padding: 8px 11px;
       border-bottom: 1px solid var(--border);
       cursor: pointer;
       font-size: 12.5px;
@@ -396,18 +420,6 @@
       line-height: 1.35;
     }
 
-    /* Footer */
-    .panel-footer {
-      padding: 9px 16px;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      font-size: 10.5px;
-      color: var(--ink-muted);
-      line-height: 1.4;
-      flex-shrink: 0;
-    }
-    .panel-footer b { color: var(--ink-secondary); }
-
     /* ================= MAP AREA ================= */
     #map-wrap {
       flex: 1;
@@ -419,22 +431,20 @@
       height: 100%;
       background: #e5e7eb;
     }
-
     .dark-osm-tiles {
       filter: invert(100%) hue-rotate(190deg) brightness(90%) contrast(92%) saturate(85%);
     }
 
-    /* Top Route Summary Strip on Map */
     .map-pill {
       position: absolute;
-      top: 12px;
-      left: 54px;
+      top: 10px;
+      left: 52px;
       z-index: 800;
       background: rgba(255, 255, 255, 0.96);
       border: 1px solid var(--border-strong);
       border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 12px;
+      padding: 6px 10px;
+      font-size: 11.5px;
       color: var(--ink);
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
       max-width: 340px;
@@ -442,18 +452,18 @@
     }
     .map-pill b { color: var(--navy); }
 
-    /* Floating GPS Button on Map */
+    /* GPS Button positioned right below Leaflet Layer Switcher (top-right) */
     .map-gps-fab {
       position: absolute;
-      right: 12px;
-      bottom: 84px;
+      top: 64px;
+      right: 10px;
       z-index: 900;
-      width: 40px;
-      height: 40px;
-      border-radius: 8px;
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
       background: #ffffff;
-      border: 1px solid var(--border-strong);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+      border: 2px solid rgba(0, 0, 0, 0.2);
+      background-clip: padding-box;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -462,7 +472,7 @@
     }
     .map-gps-fab:hover { background: var(--surface-hover); }
 
-    /* Persistent Mobile Bottom Bar (NEVER hidden behind iPhone Safari toolbar!) */
+    /* Persistent Mobile Bottom Bar */
     #mobile-bottom-bar {
       display: none;
       position: fixed;
@@ -474,7 +484,7 @@
       color: #ffffff;
       border: none;
       border-radius: 12px;
-      padding: 12px 16px;
+      padding: 12px 15px;
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.32);
       cursor: pointer;
       align-items: center;
@@ -508,10 +518,8 @@
       font-weight: 600;
       border: none;
       cursor: pointer;
-      margin-right: 4px;
     }
 
-    /* ================= MOBILE RESPONSIVE (iPhone Safari Safe) ================= */
     @media (max-width: 768px) {
       #sidebar {
         position: fixed;
@@ -519,8 +527,8 @@
         right: 0;
         bottom: 0;
         width: 100vw;
-        height: 78dvh;
-        max-height: calc(100dvh - 56px);
+        height: auto;
+        max-height: 76dvh;
         border-right: none;
         border-top: 1px solid var(--border-strong);
         border-radius: 16px 16px 0 0;
@@ -529,52 +537,59 @@
         transform: translateY(0);
       }
       #sidebar.collapsed {
-        transform: translateY(110%);
+        transform: translateY(115%);
         pointer-events: none;
       }
       .btn-close-sheet { display: inline-block; }
       #mobile-bottom-bar { display: flex; }
-      .map-pill { left: 52px; right: 58px; top: 10px; max-width: none; font-size: 11px; padding: 6px 9px; }
-      .map-gps-fab { bottom: calc(82px + env(safe-area-inset-bottom, 0px)); }
+      .map-pill { left: 52px; right: 62px; top: 10px; max-width: none; font-size: 11px; padding: 6px 9px; }
     }
   </style>
 </head>
 <body>
   <div id="app">
-    <aside id="sidebar" class="collapsed">
+    <aside id="sidebar">
       <div class="app-header">
         <div>
           <div class="brand-title">Peta Akses Keluar GBK</div>
-          <div class="brand-sub">Konser BTS &bull; 26–28 Desember 2026</div>
+          <div class="brand-sub">Konser BTS &bull; 26–28 Des 2026</div>
         </div>
-        <button class="btn-close-sheet" onclick="toggleSheet(false)">Lihat Peta</button>
+        <div class="header-actions">
+          <button class="btn-info" onclick="toggleInfo()" title="Info & Disclaimer">i</button>
+          <button class="btn-close-sheet" onclick="toggleSheet(false)">Lihat Peta</button>
+        </div>
       </div>
 
-      <div class="origin-bar">
-        <div class="origin-label-row">
-          <label for="gate-select">Titik Keluar GBK</label>
-          <button id="btn-gps-top" class="btn-gps" onclick="locateUser()">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
-            Gunakan GPS
-          </button>
-        </div>
-        <select id="gate-select" class="gate-select" onchange="selectGate(this.value, true)"></select>
-        <div id="gps-banner" class="gps-banner"></div>
+      <div id="info-drawer">
+        <b>Panduan Independen (Non-Resmi)</b> oleh Iqbal Maulana Cipta (MerCator Company).
+        Jaringan pejalan kaki dari OpenStreetMap. Estimasi waktu normal 4,5 km/jam; padat pasca-konser 2,8 km/jam.
       </div>
 
       <div class="tabs">
-        <button class="tab-btn active" id="tab-routes-btn" onclick="switchTab('routes')">Rute Terdekat</button>
+        <button class="tab-btn active" id="tab-routes-btn" onclick="switchTab('routes')">Cari Rute</button>
         <button class="tab-btn" id="tab-layers-btn" onclick="switchTab('layers')">Layer Peta</button>
       </div>
 
       <div class="panel-body">
+        <!-- TAB 1: SUPER SIMPLE 2-STEP ROUTE FINDER -->
         <div id="pane-routes" class="tab-pane active">
-          <div id="top-recs"></div>
-          <div class="sec-head">Fasilitas Lain dari Pintu Ini</div>
-          <div class="chip-wrap" id="mode-chips"></div>
-          <div id="fac-list"></div>
+          <span class="step-lbl">1. Mau naik apa / cari apa?</span>
+          <div class="mode-grid" id="mode-grid"></div>
+
+          <span class="step-lbl">2. Keluar dari pintu mana?</span>
+          <div class="origin-row">
+            <select id="gate-select" class="gate-select" onchange="onGateChange(this.value)"></select>
+            <button id="btn-gps-top" class="btn-gps" onclick="locateUser()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
+              GPS
+            </button>
+          </div>
+
+          <div id="gps-banner" class="gps-banner"></div>
+          <div id="result-area"></div>
         </div>
 
+        <!-- TAB 2: LAYER CHECKBOXES -->
         <div id="pane-layers" class="tab-pane">
           <div class="layer-section">
             <div class="layer-section-title">Layer Utama</div>
@@ -597,7 +612,7 @@
                 <input type="checkbox" checked onchange="toggleLayer('routes', this.checked)" />
                 <div>
                   <span class="swatch" style="background:#7c3aed;"></span><b>Jalur Rute Jalan Kaki</b>
-                  <span class="chk-sub">Rute utama (garis ungu) &amp; alternatif (garis putus-putus).</span>
+                  <span class="chk-sub">Rute utama (ungu) &amp; alternatif (putus-putus).</span>
                 </div>
               </label>
             </div>
@@ -607,28 +622,28 @@
             <div class="layer-section-title">Fasilitas Pendukung</div>
             <div class="chk-list">
               <label class="chk-item">
-                <input type="checkbox" onchange="toggleLayer('ojol', this.checked)" />
+                <input type="checkbox" id="chk-ojol" onchange="toggleLayer('ojol', this.checked)" />
                 <div>
                   <span class="swatch" style="background:#16a34a;"></span><b>Titik Jemput Ojol / Taksi (5)</b>
                   <span class="chk-sub">Estimasi luar ring macet (menunggu konfirmasi PPKGBK).</span>
                 </div>
               </label>
               <label class="chk-item">
-                <input type="checkbox" onchange="toggleLayer('mall', this.checked)" />
+                <input type="checkbox" id="chk-mall" onchange="toggleLayer('mall', this.checked)" />
                 <div>
                   <span class="swatch" style="background:#d97706;"></span><b>Mall &amp; Area Makan (8)</b>
-                  <span class="chk-sub">FX Sudirman, Spark, Plaza Senayan, Senayan City, SCBD.</span>
+                  <span class="chk-sub">FX Sudirman, Spark, Plaza Senayan, Sency, SCBD.</span>
                 </div>
               </label>
               <label class="chk-item">
-                <input type="checkbox" onchange="toggleLayer('masjid', this.checked)" />
+                <input type="checkbox" id="chk-masjid" onchange="toggleLayer('masjid', this.checked)" />
                 <div>
                   <span class="swatch" style="background:#0d9488;"></span><b>Masjid &amp; Musholla (7)</b>
                   <span class="chk-sub">Masjid Al-Bina (dalam GBK) &amp; masjid sekitar.</span>
                 </div>
               </label>
               <label class="chk-item">
-                <input type="checkbox" onchange="toggleLayer('rs', this.checked)" />
+                <input type="checkbox" id="chk-rs" onchange="toggleLayer('rs', this.checked)" />
                 <div>
                   <span class="swatch" style="background:#dc2626;"></span><b>Rumah Sakit / IGD (5)</b>
                   <span class="chk-sub">RSAL Mintohardjo, RS Jakarta, Siloam Semanggi, RSPP.</span>
@@ -645,25 +660,21 @@
           </div>
         </div>
       </div>
-
-      <div class="panel-footer">
-        <b>Panduan Independen (Non-Resmi)</b> &mdash; Iqbal Maulana Cipta (MerCator Company).<br/>
-        Data jaringan: OpenStreetMap. Normal 4,5 km/jam; padat 2,8 km/jam.
-      </div>
     </aside>
 
     <div id="map-wrap">
       <div class="map-pill" id="map-pill">Memuat peta...</div>
       <div id="map"></div>
 
+      <!-- GPS Button neatly positioned right below Basemap Layer Control (top-right) -->
       <button class="map-gps-fab" onclick="locateUser()" title="Deteksi Lokasi GPS Saya">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
       </button>
 
       <button id="mobile-bottom-bar" onclick="toggleSheet(true)">
         <div>
-          <span class="mbb-title" id="mbb-title">Pintu 7 GBK &rarr; MRT Istora</span>
-          <span class="mbb-sub" id="mbb-sub">Ketuk untuk pilih pintu, GPS &amp; layer</span>
+          <span class="mbb-title" id="mbb-title">Cari Rute Keluar GBK</span>
+          <span class="mbb-sub" id="mbb-sub">Ketuk untuk pilih moda, pintu &amp; layer</span>
         </div>
         <span class="mbb-cta">Buka Menu &and;</span>
       </button>
@@ -673,10 +684,21 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     let APP = null;
-    let currentGateId = "G07";
-    let currentFilter = "Semua";
-    let activeRouteFacId = null;
-    let userLocationLayer = null;
+    let selectedMode = "Terdekat";     // Terdekat | MRT | TransJakarta | KRL | LRT | Ojol | Mall | Masjid | RS
+    let selectedGateOption = "AUTO";   // "AUTO" (Cari Pintu Terbaik) or "G01".."G12"
+    let activeResultIndex = 0;         // 0 = primary, 1 = alternative
+
+    const MODES = [
+      { key: "Terdekat", label: "Terdekat" },
+      { key: "MRT", label: "MRT" },
+      { key: "TransJakarta", label: "TransJakarta" },
+      { key: "KRL", label: "KRL" },
+      { key: "LRT", label: "LRT" },
+      { key: "Pick-Up Ojol", label: "Ojol" },
+      { key: "Mall", label: "Mall" },
+      { key: "Masjid", label: "Masjid" },
+      { key: "Rumah Sakit", label: "RS" }
+    ];
 
     const MODE_COLORS = {
       "MRT": "#2563eb",
@@ -698,23 +720,13 @@
       "Faskes & RS": "rs"
     };
 
-    // On desktop start open; on mobile start with map visible & bottom bar ready (or open easily)
-    function initResponsiveState() {
-      const sb = document.getElementById("sidebar");
-      if (window.innerWidth > 768) {
-        sb.classList.remove("collapsed");
-      } else {
-        // Start with sheet open on mobile, and closing it ALWAYS reveals #mobile-bottom-bar
-        sb.classList.remove("collapsed");
-      }
-    }
+    const MODE_TO_LAYER_CHK = {
+      "Pick-Up Ojol": ["ojol", "chk-ojol"],
+      "Mall": ["mall", "chk-mall"],
+      "Masjid": ["masjid", "chk-masjid"],
+      "Rumah Sakit": ["rs", "chk-rs"]
+    };
 
-    function toggleSheet(open) {
-      const sb = document.getElementById("sidebar");
-      sb.classList.toggle("collapsed", !open);
-    }
-
-    // Init Map — Clean Light OSM default (crisp & readable outdoors!)
     const map = L.map("map", { zoomControl: true }).setView([-6.2188, 106.8035], 15);
 
     const lightBase = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -752,6 +764,26 @@
     const gateMarkers = {};
     const facById = {};
     const gateById = {};
+
+    function toggleInfo() {
+      document.getElementById("info-drawer").classList.toggle("open");
+    }
+
+    function toggleSheet(open) {
+      document.getElementById("sidebar").classList.toggle("collapsed", !open);
+    }
+
+    function switchTab(name) {
+      document.getElementById("tab-routes-btn").classList.toggle("active", name === "routes");
+      document.getElementById("tab-layers-btn").classList.toggle("active", name === "layers");
+      document.getElementById("pane-routes").classList.toggle("active", name === "routes");
+      document.getElementById("pane-layers").classList.toggle("active", name === "layers");
+    }
+
+    function toggleLayer(key, visible) {
+      if (visible) map.addLayer(layers[key]);
+      else map.removeLayer(layers[key]);
+    }
 
     function haversineMeters(lat1, lon1, lat2, lon2) {
       const R = 6371000;
@@ -792,19 +824,193 @@
       });
     }
 
-    function switchTab(name) {
-      document.getElementById("tab-routes-btn").classList.toggle("active", name === "routes");
-      document.getElementById("tab-layers-btn").classList.toggle("active", name === "layers");
-      document.getElementById("pane-routes").classList.toggle("active", name === "routes");
-      document.getElementById("pane-layers").classList.toggle("active", name === "layers");
+    function renderModeButtons() {
+      document.getElementById("mode-grid").innerHTML = MODES.map(m =>
+        `<button class="mode-btn ${selectedMode === m.key ? 'active' : ''}" onclick="onModeSelect('${m.key}')">${m.label}</button>`
+      ).join("");
     }
 
-    function toggleLayer(key, visible) {
-      if (visible) map.addLayer(layers[key]);
-      else map.removeLayer(layers[key]);
+    function onModeSelect(modeKey) {
+      selectedMode = modeKey;
+      activeResultIndex = 0;
+
+      // Auto-turn on the supporting layer if user taps Ojol/Mall/Masjid/RS
+      if (MODE_TO_LAYER_CHK[modeKey]) {
+        const [lk, chkId] = MODE_TO_LAYER_CHK[modeKey];
+        if (!map.hasLayer(layers[lk])) {
+          map.addLayer(layers[lk]);
+          const el = document.getElementById(chkId);
+          if (el) el.checked = true;
+        }
+      }
+
+      renderModeButtons();
+      updateRecommendation(true);
     }
 
-    // ================= GPS LOCATION -> NEAREST GATE =================
+    function onGateChange(val) {
+      selectedGateOption = val;
+      activeResultIndex = 0;
+      document.getElementById("gate-select").value = val;
+      updateRecommendation(true);
+    }
+
+    function matchesMode(route, modeKey) {
+      if (modeKey === "Terdekat") return route.category === "Transportasi Umum";
+      if (modeKey === "Masjid") return route.subcategory === "Masjid" || route.subcategory === "Musholla";
+      return route.subcategory === modeKey;
+    }
+
+    // Core Smart Engine: works for both "AUTO (Cari Pintu Terbaik)" and any specific Gate
+    function computeBestPairs() {
+      const candidates = [];
+      const gateList = selectedGateOption === "AUTO" ? APP.gates : [gateById[selectedGateOption]];
+
+      gateList.forEach(g => {
+        const info = APP.routes_by_gate[g.id];
+        if (!info) return;
+        info.routes.forEach(r => {
+          if (matchesMode(r, selectedMode)) {
+            candidates.push({ gate: g, route: r });
+          }
+        });
+      });
+
+      candidates.sort((a, b) => a.route.dist_m - b.route.dist_m);
+      if (!candidates.length) return [];
+
+      const primary = candidates[0];
+      let alt = null;
+
+      if (selectedMode === "Terdekat") {
+        // Alternative: prefer a different transport mode from the same gate (or overall)
+        alt = candidates.find(c => c.route.subcategory !== primary.route.subcategory) || candidates[1];
+      } else {
+        // Alternative: different facility (or different gate if only 1 facility)
+        alt = candidates.find(c => c.route.fac_id !== primary.route.fac_id) || candidates[1];
+      }
+
+      return alt ? [primary, alt] : [primary];
+    }
+
+    function pickResult(idx, closeSheetOnMobile = false) {
+      activeResultIndex = idx;
+      updateRecommendation(true);
+      if (closeSheetOnMobile && window.innerWidth <= 768) {
+        toggleSheet(false);
+      }
+    }
+
+    function updateRecommendation(zoomTo = true) {
+      const pairs = computeBestPairs();
+      if (!pairs.length) return;
+
+      const primary = pairs[0];
+      const alt = pairs[1] || null;
+      const active = pairs[activeResultIndex] || primary;
+
+      // Highlight active gate pin
+      APP.gates.forEach(g => {
+        gateMarkers[g.id].setIcon(makeGateIcon(g.id, g.id === active.gate.id));
+      });
+
+      // Draw routes on map
+      layers.routes.clearLayers();
+
+      if (alt) {
+        const other = active === primary ? alt : primary;
+        L.polyline(other.route.latlngs, {
+          color: "#d97706",
+          weight: 3.5,
+          opacity: 0.78,
+          dashArray: "6, 6"
+        }).bindTooltip(`Alternatif: ${other.route.name} (${Math.round(other.route.dist_m)} m)`, { sticky: true }).addTo(layers.routes);
+      }
+
+      L.polyline(active.route.latlngs, {
+        color: "#ffffff",
+        weight: 7,
+        opacity: 0.85
+      }).addTo(layers.routes);
+
+      const mainLine = L.polyline(active.route.latlngs, {
+        color: "#6d28d9",
+        weight: 4.5,
+        opacity: 1
+      }).bindTooltip(`${active.route.name}: ${Math.round(active.route.dist_m)} m`, { sticky: true }).addTo(layers.routes);
+
+      const gShort = active.gate.name.split(" (")[0];
+      const fActive = facById[active.route.fac_id];
+
+      // Update map pill & mobile bottom bar
+      document.getElementById("map-pill").innerHTML =
+        `<b>${gShort}</b> &rarr; ${active.route.name} (<b>${Math.round(active.route.dist_m)} m</b>)`;
+      document.getElementById("mbb-title").textContent = `${gShort} → ${active.route.name}`;
+      document.getElementById("mbb-sub").textContent = `${Math.round(active.route.dist_m)} m • ${active.route.time_norm_min} mnt (padat ${active.route.time_crowd_min} mnt)`;
+
+      if (zoomTo) {
+        map.fitBounds(mainLine.getBounds(), { padding: [58, 58], maxZoom: 17 });
+      }
+
+      // Render super-clean 1-screen result area
+      const col = MODE_COLORS[active.route.subcategory] || "#475569";
+      const isAuto = selectedGateOption === "AUTO";
+      const gateHintHtml = isAuto
+        ? `<div class="ans-gate-hint">Saran Keluar: ${gShort}</div>`
+        : `<div class="ans-gate-hint">Dari ${gShort}</div>`;
+
+      const ojolNote = fActive.category === "Zona Ojol"
+        ? `<div class="ans-note">*Estimasi titik jemput luar macet (menunggu konfirmasi PPKGBK).</div>`
+        : "";
+
+      let html = `
+        <div class="answer-card">
+          ${gateHintHtml}
+          <div class="ans-top">
+            <div class="ans-name">${active.route.name}</div>
+            <span class="mode-badge" style="background:${col}">${active.route.subcategory}</span>
+          </div>
+          <div class="ans-meta">
+            <span><b>${Math.round(active.route.dist_m)} m</b></span>
+            <span>Normal: <b>${active.route.time_norm_min} mnt</b></span>
+            <span class="ans-crowd">Padat: <b>${active.route.time_crowd_min} mnt</b></span>
+          </div>
+          ${ojolNote}
+          <div class="ans-actions">
+            <button class="btn-action" onclick="pickResult(${activeResultIndex}, true)">Lihat di Peta</button>
+            <a class="btn-action primary" href="${gmapsWalkUrl(active.gate, fActive)}" target="_blank">Google Maps &nearr;</a>
+          </div>
+        </div>
+      `;
+
+      if (alt) {
+        const altIdx = activeResultIndex === 0 ? 1 : 0;
+        const altPair = pairs[altIdx];
+        const altGateShort = altPair.gate.name.split(" (")[0];
+        const fAlt = facById[altPair.route.fac_id];
+        const altTitle = isAuto && altPair.gate.id !== active.gate.id
+          ? `${altPair.route.name} (via ${altGateShort})`
+          : altPair.route.name;
+
+        html += `
+          <div class="alt-card" onclick="pickResult(${altIdx}, false)">
+            <div class="alt-label">
+              <span>Alternatif Lain</span>
+              <span>${altPair.route.subcategory}</span>
+            </div>
+            <div class="alt-name">${altTitle}</div>
+            <div class="alt-sub">
+              <span><b>${Math.round(altPair.route.dist_m)} m</b> &bull; ${altPair.route.time_norm_min}–${altPair.route.time_crowd_min} mnt</span>
+              <a href="${gmapsWalkUrl(altPair.gate, fAlt)}" target="_blank" onclick="event.stopPropagation()">Maps &nearr;</a>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById("result-area").innerHTML = html;
+    }
+
+    // ================= GPS LOCATION =================
     function locateUser() {
       const banner = document.getElementById("gps-banner");
       const btn = document.getElementById("btn-gps-top");
@@ -812,21 +1018,20 @@
       if (!navigator.geolocation) {
         banner.className = "gps-banner error";
         banner.style.display = "block";
-        banner.textContent = "Browser Anda tidak mendukung akses GPS.";
+        banner.textContent = "Browser tidak mendukung akses GPS.";
         return;
       }
 
       btn.classList.add("locating");
       banner.className = "gps-banner";
       banner.style.display = "block";
-      banner.textContent = "Mendeteksi posisi GPS Anda...";
+      banner.textContent = "Mendeteksi lokasi GPS Anda...";
 
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           btn.classList.remove("locating");
           const { latitude: uLat, longitude: uLon, accuracy } = pos.coords;
 
-          // Draw user dot on map
           layers.gps.clearLayers();
           L.circle([uLat, uLon], {
             radius: Math.min(accuracy || 30, 150),
@@ -841,213 +1046,40 @@
             weight: 2.5,
             fillColor: "#2563eb",
             fillOpacity: 1
-          }).bindPopup("<b>Posisi Anda Saat Ini</b>").addTo(layers.gps);
+          }).bindPopup("<b>Posisi Anda</b>").addTo(layers.gps);
 
-          // Find nearest GBK Gate
           let nearest = null;
           let minDist = Infinity;
           APP.gates.forEach(g => {
             const d = haversineMeters(uLat, uLon, g.lat, g.lon);
-            if (d < minDist) {
-              minDist = d;
-              nearest = g;
-            }
+            if (d < minDist) { minDist = d; nearest = g; }
           });
 
           if (nearest) {
-            const distText = minDist < 1000
-              ? `${Math.round(minDist)} m`
-              : `${(minDist / 1000).toFixed(1)} km`;
-
+            const distText = minDist < 1000 ? `${Math.round(minDist)} m` : `${(minDist / 1000).toFixed(1)} km`;
+            const gShort = nearest.name.split(" (")[0];
             if (minDist <= 2500) {
-              banner.innerHTML = `Pintu terdekat dari posisi Anda: <b>${nearest.name.split(" (")[0]}</b> (&plusmn;${distText}). Otomatis dipilih.`;
-            } else {
-              banner.innerHTML = `Anda sedang berjarak <b>${distText}</b> dari GBK. Pintu terdekat dari arah Anda: <b>${nearest.name.split(" (")[0]}</b>.`;
-            }
-
-            // Also draw light dotted line from user to nearest gate if within 2.5 km
-            if (minDist <= 2500) {
+              banner.innerHTML = `Lokasi terdeteksi: terdekat ke <b>${gShort}</b> (&plusmn;${distText}).`;
               L.polyline([[uLat, uLon], [nearest.lat, nearest.lon]], {
-                color: "#2563eb",
-                weight: 2.5,
-                dashArray: "4, 6",
-                opacity: 0.85
+                color: "#2563eb", weight: 2.5, dashArray: "4, 6", opacity: 0.85
               }).addTo(layers.gps);
+            } else {
+              banner.innerHTML = `Jarak Anda <b>${distText}</b> dari GBK. Menampilkan pintu terdekat arah Anda: <b>${gShort}</b>.`;
             }
-
-            selectGate(nearest.id, true);
+            onGateChange(nearest.id);
           }
         },
         (err) => {
           btn.classList.remove("locating");
           banner.className = "gps-banner error";
           banner.style.display = "block";
-          if (err.code === 1) {
-            banner.textContent = "Izin lokasi ditolak. Aktifkan izin Lokasi di pengaturan browser HP Anda, atau pilih pintu secara manual.";
-          } else {
-            banner.textContent = "Sinyal GPS belum terbaca. Silakan coba lagi atau pilih pintu secara manual.";
-          }
+          banner.textContent = err.code === 1
+            ? "Izin lokasi ditolak. Aktifkan izin lokasi di browser, atau pilih pintu manual."
+            : "Sinyal GPS belum terbaca. Silakan coba lagi atau pilih pintu manual.";
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
       );
     }
-
-    function initChips() {
-      const chips = ["Semua", "MRT", "TransJakarta", "KRL", "LRT", "Pick-Up Ojol", "Mall", "Masjid", "Rumah Sakit"];
-      const labels = {
-        "Semua": "Semua", "MRT": "MRT", "TransJakarta": "TransJakarta", "KRL": "KRL", "LRT": "LRT",
-        "Pick-Up Ojol": "Ojol", "Mall": "Mall", "Masjid": "Masjid", "Rumah Sakit": "RS IGD"
-      };
-      document.getElementById("mode-chips").innerHTML = chips.map(c =>
-        `<button class="chip ${c === currentFilter ? 'active' : ''}" onclick="setFilter('${c}')">${labels[c]}</button>`
-      ).join("");
-    }
-
-    function setFilter(f) {
-      currentFilter = f;
-      initChips();
-      renderFacilityList();
-    }
-
-    function selectGate(gid, zoomToRoute = true) {
-      currentGateId = gid;
-      document.getElementById("gate-select").value = gid;
-
-      APP.gates.forEach(g => {
-        gateMarkers[g.id].setIcon(makeGateIcon(g.id, g.id === gid));
-      });
-
-      const info = APP.routes_by_gate[gid];
-      activeRouteFacId = info.primary_id;
-
-      renderTopRecs();
-      renderFacilityList();
-      drawRoutes(zoomToRoute);
-    }
-
-    function focusRoute(facId) {
-      activeRouteFacId = facId;
-      const f = facById[facId];
-      if (f) {
-        const lk = CAT_KEY[f.category];
-        if (lk && !map.hasLayer(layers[lk])) map.addLayer(layers[lk]);
-      }
-      renderTopRecs();
-      renderFacilityList();
-      drawRoutes(true);
-      if (window.innerWidth <= 768) toggleSheet(false);
-    }
-
-    function renderTopRecs() {
-      const g = gateById[currentGateId];
-      const info = APP.routes_by_gate[currentGateId];
-      const rmap = Object.fromEntries(info.routes.map(r => [r.fac_id, r]));
-      const p1 = rmap[info.primary_id];
-      const pb = rmap[info.plan_b_id];
-
-      function cardHtml(r, isPrimary) {
-        if (!r) return "";
-        const f = facById[r.fac_id];
-        const isSel = activeRouteFacId === r.fac_id;
-        const col = MODE_COLORS[r.subcategory] || "#475569";
-        return `
-          <div class="route-card ${isSel ? 'active-route' : ''}" onclick="focusRoute('${r.fac_id}')">
-            <div class="rc-top">
-              <span class="rc-rank ${isPrimary ? '' : 'planb'}">${isPrimary ? 'Rute Terdekat' : 'Alternatif (Plan B)'}</span>
-              <span class="mode-badge" style="background:${col}">${r.subcategory}</span>
-            </div>
-            <div class="rc-name">${r.name}</div>
-            <div class="rc-meta">
-              <span><b>${Math.round(r.dist_m)} m</b></span>
-              <span>Normal: <b>${r.time_norm_min} mnt</b></span>
-              <span class="rc-crowd">Padat: <b>${r.time_crowd_min} mnt</b></span>
-            </div>
-            <div class="rc-actions">
-              <button class="btn-action" onclick="event.stopPropagation(); focusRoute('${r.fac_id}')">Tampilkan di Peta</button>
-              <a class="btn-action primary" href="${gmapsWalkUrl(g, f)}" target="_blank" onclick="event.stopPropagation()">Google Maps &nearr;</a>
-            </div>
-          </div>`;
-      }
-
-      document.getElementById("top-recs").innerHTML = cardHtml(p1, true) + cardHtml(pb, false);
-    }
-
-    function renderFacilityList() {
-      const g = gateById[currentGateId];
-      const info = APP.routes_by_gate[currentGateId];
-      let list = [...info.routes].sort((a, b) => a.dist_m - b.dist_m);
-
-      if (currentFilter !== "Semua") {
-        if (currentFilter === "Masjid") {
-          list = list.filter(r => r.subcategory === "Masjid" || r.subcategory === "Musholla");
-        } else {
-          list = list.filter(r => r.subcategory === currentFilter);
-        }
-      }
-
-      document.getElementById("fac-list").innerHTML = list.map(r => {
-        const f = facById[r.fac_id];
-        const col = MODE_COLORS[r.subcategory] || "#475569";
-        const isSel = activeRouteFacId === r.fac_id;
-        return `
-          <div class="fac-row ${isSel ? 'active-route' : ''}" onclick="focusRoute('${r.fac_id}')">
-            <div class="fac-row-top">
-              <span class="mode-badge" style="background:${col}">${r.subcategory}</span>
-              <span style="font-size:11.5px;color:#334155;"><b>${Math.round(r.dist_m)} m</b> &bull; ${r.time_norm_min}/${r.time_crowd_min} mnt</span>
-            </div>
-            <div class="fac-row-name">${r.name}</div>
-            <div class="fac-row-bot">
-              <span>${f.category === 'Zona Ojol' ? 'Estimasi (cek PPKGBK)' : f.category}</span>
-              <a href="${gmapsWalkUrl(g, f)}" target="_blank" onclick="event.stopPropagation()">Google Maps &nearr;</a>
-            </div>
-          </div>`;
-      }).join("");
-    }
-
-    function drawRoutes(zoomTo = false) {
-      layers.routes.clearLayers();
-      const g = gateById[currentGateId];
-      const info = APP.routes_by_gate[currentGateId];
-      const rmap = Object.fromEntries(info.routes.map(r => [r.fac_id, r]));
-
-      const activeR = rmap[activeRouteFacId] || rmap[info.primary_id];
-      const planBR = rmap[info.plan_b_id];
-
-      if (planBR && (!activeR || planBR.fac_id !== activeR.fac_id)) {
-        L.polyline(planBR.latlngs, {
-          color: "#d97706",
-          weight: 3.5,
-          opacity: 0.85,
-          dashArray: "6, 6"
-        }).bindTooltip(`Alternatif: ${planBR.name} (${Math.round(planBR.dist_m)} m)`, { sticky: true }).addTo(layers.routes);
-      }
-
-      if (activeR) {
-        L.polyline(activeR.latlngs, {
-          color: "#ffffff",
-          weight: 7,
-          opacity: 0.85
-        }).addTo(layers.routes);
-
-        const mainLine = L.polyline(activeR.latlngs, {
-          color: "#6d28d9",
-          weight: 4.5,
-          opacity: 1
-        }).bindTooltip(`${activeR.name}: ${Math.round(activeR.dist_m)} m (${activeR.time_norm_min}–${activeR.time_crowd_min} mnt)`, { sticky: true }).addTo(layers.routes);
-
-        const gateShort = g.name.split(" (")[0];
-        document.getElementById("map-pill").innerHTML =
-          `<b>${gateShort}</b> &rarr; ${activeR.name} (<b>${Math.round(activeR.dist_m)} m</b>)`;
-        document.getElementById("mbb-title").textContent = `${gateShort} → ${activeR.name}`;
-        document.getElementById("mbb-sub").textContent = `${Math.round(activeR.dist_m)} m • ${activeR.time_norm_min} mnt (padat ${activeR.time_crowd_min} mnt)`;
-
-        if (zoomTo) {
-          map.fitBounds(mainLine.getBounds(), { padding: [60, 60], maxZoom: 17 });
-        }
-      }
-    }
-
-    initResponsiveState();
 
     fetch("data/app_data.json")
       .then(r => r.json())
@@ -1055,6 +1087,11 @@
         APP = data;
 
         const sel = document.getElementById("gate-select");
+        const autoOpt = document.createElement("option");
+        autoOpt.value = "AUTO";
+        autoOpt.textContent = "Cari Pintu Terbaik (Masih di Stadion)";
+        sel.appendChild(autoOpt);
+
         APP.gates.forEach(g => {
           gateById[g.id] = g;
           const opt = document.createElement("option");
@@ -1062,13 +1099,13 @@
           opt.textContent = g.name;
           sel.appendChild(opt);
 
-          const m = L.marker([g.lat, g.lon], { icon: makeGateIcon(g.id, g.id === currentGateId), zIndexOffset: 500 });
+          const m = L.marker([g.lat, g.lon], { icon: makeGateIcon(g.id, false), zIndexOffset: 500 });
           m.bindPopup(`
             <div class="pop-title">${g.name}</div>
             <div class="pop-meta">${g.notes}</div>
-            <button class="pop-btn" onclick="selectGate('${g.id}', true)">Pilih Pintu Ini</button>
+            <button class="pop-btn" onclick="onGateChange('${g.id}')">Pilih Pintu Ini</button>
           `);
-          m.on("click", () => selectGate(g.id, false));
+          m.on("click", () => onGateChange(g.id));
           m.addTo(layers.gates);
           gateMarkers[g.id] = m;
         });
@@ -1079,7 +1116,7 @@
           if (!lk) return;
           const m = L.marker([f.lat, f.lon], { icon: makeFacIcon(f) });
           m.bindPopup(() => {
-            const g = gateById[currentGateId];
+            const activeGate = selectedGateOption === "AUTO" ? computeBestPairs()[0].gate : gateById[selectedGateOption];
             return `
               <div class="pop-title">${f.name}</div>
               <div class="pop-meta">
@@ -1087,7 +1124,7 @@
                 ${f.notes}
                 ${f.category === 'Zona Ojol' ? '<br/><span style="color:#b45309;">*Estimasi, menunggu konfirmasi PPKGBK</span>' : ''}
               </div>
-              <a class="pop-btn" href="${gmapsWalkUrl(g, f)}" target="_blank">Google Maps &nearr;</a>
+              <a class="pop-btn" href="${gmapsWalkUrl(activeGate, f)}" target="_blank">Google Maps &nearr;</a>
             `;
           });
           m.addTo(layers[lk]);
@@ -1104,8 +1141,8 @@
           }).bindTooltip(iso.label, { sticky: true }).addTo(layers.isochrone);
         });
 
-        initChips();
-        selectGate("G07", true);
+        renderModeButtons();
+        updateRecommendation(true);
       })
       .catch(err => {
         document.getElementById("map-pill").textContent = "Gagal memuat data: " + err;
